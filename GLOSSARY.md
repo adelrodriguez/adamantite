@@ -111,9 +111,10 @@ plugin ships, such as the Effect build from `@effect/tsgo`.
 _Avoid_: Toolchain, patch, setup
 
 **Plugin language**:
-A language that Oxfmt formats only through a bundled Prettier plugin, which imports a package from
-the target project, such as Astro and Svelte. The format preset turns each one on, and Doctor
-reports a project that does not install a version of the package that Oxfmt supports.
+A language for which Oxfmt can load a formatter plugin that imports a package from the target
+project. Svelte needs the plugin for standalone files. Astro needs it for standalone files only
+before Oxfmt 0.83. Doctor checks the package version when the installed Oxfmt needs the plugin
+to format those files.
 _Avoid_: Framework language, plugin format
 
 **Managed script**:

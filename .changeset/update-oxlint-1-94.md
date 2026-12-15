@@ -2,17 +2,15 @@
 "adamantite": minor
 ---
 
-Update Oxlint to 1.94 and `@effect/tsgo` to 0.70, and enable the two new Effect rules
+Update Oxlint to 1.97 and tighten class and React state checks
 
-The managed tooling versions are now Oxlint 1.94.0 and `@effect/tsgo` 0.70.0. `@effect/tsgo` 0.70.0 ships the Effect build of Oxlint 1.94.0 and keeps the build of tsrs 0.25.0-ts7.1.0-beta, so tsrs stays at that version.
+The core rule `typescript/no-unsafe-class-instance-assignment` reports a plain object assigned to a class type. Construct the instance so its constructor runs, or use an interface or object type if you need only the data.
 
-The effect preset enables the two new `@effect/tsgo` rules:
+The react-strict preset uses `oxlint-plugin-react-doctor` 0.9.23. Its `react-doctor/forwarded-set-state-in-effect` rule reports an effect that passes a state setter to a local helper that calls it synchronously. Derive the value during render when it depends only on props or state.
 
-- `effecttsgo/flat-map-provide-service-to-provide-service-effect` reports an `Effect.flatMap` whose callback only passes its parameter to `Effect.provideService`. `Effect.provideServiceEffect` replaces it.
-- `effecttsgo/for-loop-push-to-for-each` reports a `for...of` loop in an Effect generator that only pushes `yield*` results into an array declared just before the loop. `Effect.forEach` replaces it.
+The tailwind preset updates `@shadcn/lint` to 0.2.5.
 
-To upgrade an existing project:
+Run `adamantite update`, then `adamantite check`. Review two other changes to the lint results.
 
-- Run `adamantite update` to install the new versions.
-- In a project with the effect preset, expect `adamantite check` to report the code that the two new rules describe. Both rules come with a fix in the editor.
-- Expect `adamantite fix` to apply fewer fixes. Oxlint 1.94 turns the fixes of several rules into suggested fixes, such as `no-useless-escape`, `no-regex-spaces`, `typescript/no-import-type-side-effects`, and the `prefer-to-be` and `prefer-called-with` rules of Jest and Vitest. Run `adamantite fix --suggested` to apply them, and review the changes.
+- `promise/prefer-catch` reports a rejection callback passed as the second argument to `.then()`. Move the handler to `.catch()` if it should also handle errors from the fulfillment callback.
+- Oxlint now treats several fixes as suggestions, including `no-useless-escape`, `no-regex-spaces`, `typescript/no-import-type-side-effects`, and the Jest and Vitest rules `prefer-to-be` and `prefer-called-with`. Run `adamantite fix --suggested` and review the edits. When two fixes target the same matcher, run `adamantite check` again to see which reports remain.

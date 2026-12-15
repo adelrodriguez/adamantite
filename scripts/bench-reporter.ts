@@ -322,7 +322,7 @@ function readEnvironment(): Environment {
 export default class BenchReporter implements Reporter {
   readonly #out = join(import.meta.dirname, "..", "bench-results")
 
-  onTestRunEnd: Reporter["onTestRunEnd"] = (testModules, unhandledErrors) => {
+  onTestRunEnd: NonNullable<Reporter["onTestRunEnd"]> = (testModules, unhandledErrors) => {
     const results: BenchmarkResult[] = [
       ...testModules.flatMap((testModule): BenchmarkResult[] => {
         const moduleErrors = listModuleErrors(testModule)

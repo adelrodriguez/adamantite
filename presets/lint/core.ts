@@ -421,6 +421,7 @@ const config: OxlintConfig & { ignorePatterns: string[] } = {
     "typescript/no-unnecessary-type-parameters": "error",
     "typescript/no-unsafe-argument": "error",
     "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-class-instance-assignment": "error",
     "typescript/no-unsafe-declaration-merging": "error",
     "typescript/no-unsafe-enum-comparison": "error",
     "typescript/no-unsafe-function-type": "error",

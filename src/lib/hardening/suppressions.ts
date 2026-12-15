@@ -132,7 +132,11 @@ export const readSuppressions = Effect.fn("readSuppressions")(function* (
   }
 
   function isInScope(file: string) {
-    return scope === null || scope === "." || file.startsWith(`${scope}/`)
+    // Oxlint can list dependency files when the project has no node_modules ignore pattern.
+    return (
+      !file.split("/").includes("node_modules")
+      && (scope === null || scope === "." || file.startsWith(`${scope}/`))
+    )
   }
 
   const candidates = yield* Effect.filter(

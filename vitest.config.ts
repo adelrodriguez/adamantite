@@ -1,5 +1,6 @@
 import { join } from "node:path"
 import process from "node:process"
+import type { InlineConfig } from "vitest/node"
 import { Macros } from "unplugin-macros"
 import { configDefaults, defineConfig } from "vitest/config"
 import { PROCESS_RUN_TESTS } from "./config/tests.ts"
@@ -10,6 +11,10 @@ const TEST_OXLINT = process.env["ADAMANTITE_TEST_OXLINT"]
 const FIXTURES = "src/__tests__/presets/fixtures/**"
 
 const MACRO_IMPORT = /with\s*\{\s*type:\s*["']macro["']\s*\}/
+
+const reporting: Pick<InlineConfig, "reporters"> = process.env.CI
+  ? { reporters: ["default", ["html", { singleFile: true }]] }
+  : {}
 
 export default defineConfig({
   plugins: [
@@ -68,6 +73,6 @@ export default defineConfig({
         },
       },
     ],
-    reporters: process.env.CI ? ["default", ["html", { singleFile: true }]] : undefined,
+    ...reporting,
   },
 })

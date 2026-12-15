@@ -30,6 +30,7 @@ const config: OxlintConfig = {
     "react-doctor/debounce-no-cleanup": "error",
     "react-doctor/effect-needs-cleanup": "error",
     "react-doctor/effect-raf-loop-needs-cancel": "error",
+    "react-doctor/forwarded-set-state-in-effect": "error",
     "react-doctor/no-effect-event-handler": "error",
     "react-doctor/no-effect-wrapper-discards-callback-cleanup-return": "error",
     "react-doctor/no-event-trigger-state": "error",

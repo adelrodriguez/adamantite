@@ -10,7 +10,7 @@
         "url": "https://github.com/pnpm/pnpm"
       },
       "tracking": "manual",
-      "version": "12.14.0"
+      "version": "12.29.0"
     },
     {
       "name": "@changesets/cli",
@@ -22,7 +22,7 @@
         "url": "https://github.com/changesets/changesets"
       },
       "tracking": "dependency",
-      "version": "3.0.3"
+      "version": "3.2.0"
     },
     {
       "name": "tsdown",
@@ -33,7 +33,7 @@
         "url": "https://github.com/rolldown/tsdown"
       },
       "tracking": "dependency",
-      "version": "0.23.1"
+      "version": "0.23.10"
     },
     {
       "name": "vitest",
@@ -45,7 +45,7 @@
         "url": "https://github.com/vitest-dev/vitest"
       },
       "tracking": "dependency",
-      "version": "5.0.5"
+      "version": "5.1.2"
     },
     {
       "name": "oxc-resolver",
@@ -55,8 +55,8 @@
         "type": "repository",
         "url": "https://github.com/oxc-project/oxc-resolver"
       },
-      "tracking": "manual",
-      "version": "11.24.2"
+      "tracking": "dependency",
+      "version": "11.25.0"
     },
     {
       "name": "vite-plus",
@@ -80,7 +80,7 @@
         "url": "https://github.com/millionco/react-doctor"
       },
       "tracking": "dependency",
-      "version": "0.9.18"
+      "version": "0.9.23"
     },
     {
       "name": "knip",
@@ -92,27 +92,27 @@
         "url": "https://github.com/webpro-nl/knip"
       },
       "tracking": "dependency",
-      "version": "6.45.1"
+      "version": "6.56.0"
     },
     {
       "name": "@oxlint/plugins",
       "registry": "npm",
       "source": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/@oxlint/plugins/-/plugins-1.94.0.tgz"
+        "url": "https://registry.npmjs.org/@oxlint/plugins/-/plugins-1.97.0.tgz"
       },
       "tracking": "dependency",
-      "version": "1.94.0"
+      "version": "1.97.0"
     },
     {
       "name": "oxlint",
       "registry": "npm",
       "source": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/oxlint/-/oxlint-1.94.0.tgz"
+        "url": "https://registry.npmjs.org/oxlint/-/oxlint-1.97.0.tgz"
       },
       "tracking": "dependency",
-      "version": "1.94.0"
+      "version": "1.97.0"
     },
     {
       "name": "@effect/tsgo",
@@ -124,7 +124,7 @@
         "url": "https://github.com/Effect-TS/tsgo"
       },
       "tracking": "dependency",
-      "version": "0.73.4"
+      "version": "0.78.0"
     },
     {
       "name": "tsrs",
@@ -135,7 +135,7 @@
         "url": "https://github.com/oxc-project/tsrs"
       },
       "tracking": "dependency",
-      "version": "7.1.0-beta.tsrs4"
+      "version": "7.1.0-rc.3"
     },
     {
       "name": "effect",

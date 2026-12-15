@@ -62,7 +62,7 @@ export default class LatestReporter implements Reporter {
   // Read when Vitest creates the reporter, so a run without the variable fails before any test.
   readonly #path = readResultsPath()
 
-  onTestRunEnd: Reporter["onTestRunEnd"] = (testModules) => {
+  onTestRunEnd: NonNullable<Reporter["onTestRunEnd"]> = (testModules) => {
     writeFileSync(
       this.#path,
       JSON.stringify({

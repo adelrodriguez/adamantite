@@ -50,3 +50,6 @@ Adamantite copied this folder from anti-slop and lints it with its own presets:
   `fitsOnOneLine`. Without that argument, the width is infinite, so only line breaks count, as
   upstream. `adamantite fix` runs lint before Oxfmt, and Oxfmt wraps a line longer than its
   `printWidth`, so the rule asks for the blank lines that the wrapped statement needs.
+- Record the end offsets of blocks and switches while visiting their scopes. The block matcher
+  checks those offsets when it sees a closing brace. Restore the upstream lookup once the minimum
+  Oxlint includes the fix for [oxc-project/oxc#30960](https://github.com/oxc-project/oxc/issues/30960).

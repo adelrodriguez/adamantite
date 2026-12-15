@@ -161,11 +161,15 @@ and `effect` ignores the `@effect/language-service` plugin name in `tsconfig.jso
 decides the lists, so the config of the `effect` preset is right in the first `init`, before the
 Oxlint config imports the preset.
 
-Oxfmt formats Astro and Svelte only through a bundled Prettier plugin, which imports a package from
-the project. `assessPluginLanguages` in `src/lib/integrations/oxfmt/languages.ts` reports a language
-whose framework `package.json` declares, but whose package Oxfmt cannot load in the version that
-its optional peer range names. The format preset turns on each plugin language, and the editor
-settings format each one with Oxfmt.
+Oxfmt formats Svelte files through a plugin that loads the project's Svelte compiler.
+Before 0.83, Oxfmt also needed a plugin for Astro files. Oxfmt 0.83 formats `.astro` files
+natively. When the Astro or Svelte plugin is enabled for MDX, Oxfmt loads its compiler even
+for a plain heading. The format preset disables both plugins for `**/*.mdx` so that MDX files
+work in projects without either compiler.
+`assessPluginLanguages` in `src/lib/integrations/oxfmt/languages.ts` checks the installed
+Oxfmt version. For each framework the project declares that needs a plugin for standalone
+files, Doctor checks that Oxfmt can load a package in its optional peer range. The format
+preset and editor settings enable both languages.
 
 ### The Oxlint config
 
@@ -622,9 +626,10 @@ project, and files that a plan creates.
 ### Suppressions
 
 `readSuppressions` in `src/lib/hardening/suppressions.ts` counts the disable comments of each rule
-and the comments of each TypeScript directive in the files that Oxlint lints in the scope. The
-probe plugin reads the comments of each file whose text has `-disable` or `@ts-`. A disable comment
-that names no rule counts under no rule, because it turns off all rules. Each location is
+and the comments of each TypeScript directive in the files that Oxlint lints in the scope. It
+skips every `node_modules` directory even when Oxlint lists dependency files. The probe plugin
+reads the comments of each file whose text has `-disable` or `@ts-`. A disable comment that names
+no rule counts under no rule, because it turns off all rules. Each location is
 `<file>:<line>`, with the file relative to the project root. Each list puts the rule or the
 directive with the most comments first, and the prompt shows up to five locations of each.
 

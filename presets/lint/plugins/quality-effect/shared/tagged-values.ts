@@ -59,10 +59,6 @@ export function isReasonTagMember(node: ESTree.MemberExpression): boolean {
   )
 }
 
-export function propertyName(property: ESTree.ObjectProperty): string | undefined {
-  return staticKeyName(property.key, property.computed) ?? undefined
-}
-
 export function isMatchPatternObject(node: ESTree.ObjectExpression): boolean {
   const call = node.parent
 

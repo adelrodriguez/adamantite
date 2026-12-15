@@ -16,6 +16,7 @@ import process from "node:process"
 import { pathToFileURL } from "node:url"
 import * as Predicate from "effect/Predicate"
 import * as Schema from "effect/Schema"
+import packageJson from "../package.json" with { type: "json" }
 
 const repoRoot = join(import.meta.dirname, "..")
 
@@ -328,8 +329,8 @@ try {
       "--ignore-scripts",
       "--save-dev",
       join(packDirectory, tarball),
-      "typescript@7.0.2",
-      "effect@4.1.2",
+      `typescript@${packageJson.devDependencies.typescript}`,
+      `effect@${packageJson.devDependencies.effect}`,
     ],
     { cwd: effectFixture, env: effectEnv }
   )
@@ -597,10 +598,18 @@ try {
     rmSync(ruleTypesProbe)
   }
 
+  const guide = join(fixture, "src", "guide.mdx")
+  const home = join(fixture, "src", "home.astro")
+  writeFileSync(guide, "#   Guide\n")
+  writeFileSync(home, "<p  class='greeting'>Hello</p>\n")
+
   for (const command of ["fix", "check", "analyze"]) {
     console.info(`Running \`adamantite ${command}\` with the real tool binaries...`)
     run(process.execPath, [cliPath, command], { cwd: fixture, env: fixtureEnv })
   }
+
+  assertFileContains(guide, "# Guide")
+  assertFileContains(home, '<p class="greeting">Hello</p>')
 
   // With `NODE_DEBUG_NATIVE=COMPILE_CACHE`, Node.js logs each module that it reads or writes for the
   // compile cache, and `NODE_DISABLE_COMPILE_CACHE` turns the cache off.
@@ -729,17 +738,16 @@ try {
     PATH: `${join(monorepoFixture, "node_modules", ".bin")}${delimiter}${process.env.PATH ?? ""}`,
   }
 
-  // Knip counts `tsrs`, an optional peer of Adamantite, as a use.
+  // Sherif would fail on the version mismatch if --only unused ran both stages.
   console.info("Running `adamantite analyze --only unused` in the monorepo fixture...")
 
-  const unusedOutput = run(process.execPath, [cliPath, "analyze", "--only", "unused"], {
+  run(process.execPath, [cliPath, "analyze", "--only", "unused"], {
     cwd: monorepoFixture,
     env: monorepoEnv,
   })
 
-  if (unusedOutput.includes("(sherif)")) {
-    throw new Error(`Expected \`--only unused\` not to run Sherif, received:\n${unusedOutput}`)
-  }
+  const unusedFile = join(monorepoFixture, "packages", "first", "src", "unused.ts")
+  writeFileSync(unusedFile, "export const unused = true\n")
 
   console.info("Running `adamantite analyze` against the version mismatch...")
 
@@ -752,13 +760,12 @@ try {
     throw new Error(`Expected \`analyze\` to exit 1, received ${analysis.status}`)
   }
 
-  assertIncludes(analysis.output, "(sherif)")
   assertIncludes(analysis.output, "multiple-dependency-versions")
-  assertIncludes(analysis.output, "(knip)")
+  assertIncludes(analysis.output, "unused.ts")
 
   console.info("Running `adamantite analyze --only monorepo --fix`...")
 
-  const fixOutput = run(
+  run(
     process.execPath,
     [
       cliPath,
@@ -774,10 +781,9 @@ try {
     { cwd: monorepoFixture, env: withoutCiVariables(monorepoEnv) }
   )
 
-  if (fixOutput.includes("(knip)")) {
-    throw new Error(`Expected \`--only monorepo\` not to run Knip, received:\n${fixOutput}`)
-  }
-
+  // Knip runs with --allow-remove-files when fixing. Only Sherif should have run.
+  assertFileContains(unusedFile, "export const unused = true")
+  rmSync(unusedFile)
   assertFileContains(join(monorepoFixture, "packages", "second", "package.json"), '"7.0.0"')
 
   console.info(
@@ -837,10 +843,8 @@ try {
     throw new Error(`Expected Doctor to resolve the workspace import, received:\n${doctorOutput}`)
   }
 
-  // Oxfmt formats Astro and Svelte files through plugins that import a package from the project:
-  // @astrojs/compiler-rs, which Astro 7 installs, and the compiler of Svelte 5. pnpm keeps
-  // @astrojs/compiler-rs out of the project's own node_modules. pnpm rejects packages younger than
-  // one day, so the versions are pinned.
+  // Oxfmt formats Astro files natively and loads the Svelte compiler from the project.
+  // Pin both frameworks to releases old enough for pnpm's one-day minimum release age.
   console.info("Running `adamantite fix` on Astro and Svelte files in a pnpm project...")
   writeFileSync(
     join(pluginFixture, "package.json"),
@@ -852,11 +856,9 @@ try {
       version: "0.0.0",
     })
   )
-  run(
-    "pnpm",
-    ["add", "--save-dev", join(packDirectory, tarball), "astro@7.4.11", "svelte@5.57.3"],
-    { cwd: pluginFixture }
-  )
+  run("pnpm", ["add", "--save-dev", join(packDirectory, tarball), "astro@7.5.1", "svelte@5.61.0"], {
+    cwd: pluginFixture,
+  })
   run(process.execPath, [cliPath, "init", "--non-interactive", "--script", "check"], {
     cwd: pluginFixture,
   })

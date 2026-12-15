@@ -18,10 +18,10 @@ const OverrideObject = Schema.Struct({
 export type OverrideObject = typeof OverrideObject.Type
 
 interface ConfigObject {
-  readonly [IDENTITY_KEY]?: typeof PresetIdentity.Type | RulesFolderIdentity
-  readonly extends?: readonly ConfigObject[]
-  readonly jsPlugins?: readonly unknown[]
-  readonly overrides?: readonly OverrideObject[]
+  readonly [IDENTITY_KEY]?: typeof PresetIdentity.Type | RulesFolderIdentity | undefined
+  readonly extends?: readonly ConfigObject[] | undefined
+  readonly jsPlugins?: readonly unknown[] | undefined
+  readonly overrides?: readonly OverrideObject[] | undefined
 }
 
 const CONFIG_OBJECT_FIELDS = {

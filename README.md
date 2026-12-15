@@ -570,7 +570,7 @@ the imports in this table, and Node.js rejects any other path in the package:
 | `adamantite/rules`             | A function, `custom()`, that loads the project's own rules from `.adamantite/lint/`. See [custom rules](#custom-rules).                                                                                                                                                                    |
 | `adamantite/rules/plugin`      | `definePlugin`, `defineRule`, and all Oxlint authoring types.                                                                                                                                                                                                                              |
 | `adamantite/rules/testing`     | `RuleTester` and its types for temporary agent verification and optional saved tests.                                                                                                                                                                                                      |
-| `adamantite/format`            | Oxfmt configuration. Formats Astro files with Astro 7 and later, and Svelte files with Svelte 5 and later.                                                                                                                                                                                 |
+| `adamantite/format`            | Oxfmt configuration. Formats Astro files natively and Svelte files with Svelte 5 or later.                                                                                                                                                                                                 |
 | `adamantite/analyze`           | Knip configuration. The `ignoreDependencies` named export groups suggested ignore lists; `init` sets `ignoreDependencies.monorepo` in a monorepo and `ignoreDependencies.effect` with the effect preset.                                                                                   |
 | `adamantite/typescript`        | Strict TypeScript configuration for TS 7+, with [ts-reset](https://github.com/total-typescript/ts-reset) types: `JSON.parse()` and `response.json()` return `unknown`. Allows only erasable syntax. Not for libraries. See [the TypeScript presets](#the-typescript-presets).              |
 | `adamantite/tsconfig`          | The strict options of `adamantite/typescript` without the ts-reset types, for libraries. See [the TypeScript presets](#the-typescript-presets).                                                                                                                                            |
@@ -614,6 +614,10 @@ The core preset reports an `oxlint-disable` or `eslint-disable` comment that sup
 and `adamantite fix` removes the comment. The Zed and VS Code setups report it with the same
 severity. Oxlint reads this setting, `options.reportUnusedDisableDirectives`, only from the root
 config. To change it, set it in the root `oxlint.config.ts`.
+
+The core preset enables `typescript/no-unsafe-class-instance-assignment`. A plain object can
+match the public fields of a class without running its constructor or inheriting its prototype.
+Construct the instance, or use a type that describes the data you actually accept.
 
 ### Explicit undefined results
 
@@ -847,6 +851,11 @@ checks cleanup, stale timer references, discarded effect cleanup callbacks, load
 that stay set after a failed request, and contexts or object URLs created during render. The
 TanStack Query and TanStack Start rules are not in this preset.
 
+`react-doctor/forwarded-set-state-in-effect` follows a state setter passed to a local helper
+that calls it synchronously in an effect. For example, `assign(setCount, count)` can trigger a
+second render just like `setCount(count)`. Derive the value during render when it depends only
+on props or state.
+
 React Doctor checks also run in hook modules where state and effect hooks are allowed.
 Some React Doctor rules
 skip test files and fixtures by path, such as `__tests__/` and `*.test.tsx`.
@@ -894,6 +903,15 @@ requirement (`missing-effect-error`, `missing-effect-context`), and a combinator
 simpler replacement (`catch-all-to-map-error`). The rules come from
 [@effect/tsgo](https://github.com/Effect-TS/tsgo), the Effect Language Service for
 TypeScript-Go, and need Oxlint's type-aware mode.
+
+The preset checks SQL results, tool parameters, and independent effects.
+
+- `effecttsgo/sql-tagged-row-type-to-sql-schema` reports a type argument on a SQL tagged
+  template. Use `SqlSchema` with a `Result` schema to validate the rows at runtime.
+- `effecttsgo/empty-schema-struct-in-tool` reports `Schema.Struct({})` as the parameters of
+  `Tool.make` or `Tool.dynamic`. Use `Tool.EmptyParams` for a tool that takes no arguments.
+- `effecttsgo/flat-map-map-to-zip-with` reports an `Effect.flatMap` that maps over an independent
+  effect that already exists. Use `Effect.zipWith` to combine the results.
 
 The preset also turns on the rules of the `quality-effect` plugin. The rules started as a copy of
 [anti-slop](https://github.com/dmmulroy/anti-slop), and Adamantite now maintains them under its

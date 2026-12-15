@@ -158,7 +158,7 @@ describe.each(TREES)("$preset rule fixtures", ({ allowedUnstableApis, knownRepor
 
     beforeAll(() => {
       reports = lintFixtureTree({
-        allowedUnstableApis,
+        allowedUnstableApis: allowedUnstableApis ?? [],
         fixturesDir,
         options: STACK_OPTIONS,
         presets: listStackPresets(stack),

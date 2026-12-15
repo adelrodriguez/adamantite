@@ -28,6 +28,12 @@ function bindingEndingAt(name: string, column: number) {
 tester.run("require-readable-spacing", plugin.rules["require-readable-spacing"], {
   invalid: [
     {
+      code: "switch (x) { default: break; }\nnext();",
+      errors: [error],
+      name: "report a statement right after a switch",
+      output: "switch (x) { default: break; }\n\nnext();",
+    },
+    {
       code: "const a = 1;\n/** B docs. */\nconst b = 2;",
       errors: [error],
       name: "report a doc comment without a blank line above it",
@@ -147,6 +153,10 @@ tester.run("require-readable-spacing", plugin.rules["require-readable-spacing"],
     },
   ],
   valid: [
+    {
+      code: "declare global { interface Window { title: string } }\n\nexport type Title = string;",
+      name: "check spacing after a global augmentation",
+    },
     {
       code: "import { a } from 'a';\nimport { b } from 'b';\n\nexport const c = a + b;",
       name: "accept a blank line between imports and code",

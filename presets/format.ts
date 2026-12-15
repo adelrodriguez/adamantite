@@ -4,8 +4,6 @@ import type { PresetIdentity } from "./identity.ts"
 const config: FormatConfig & Required<Pick<FormatConfig, "printWidth">> = {
   [Symbol.for("adamantite.preset")]: { module: "adamantite/format" } satisfies PresetIdentity,
   arrowParens: "always",
-  // Oxfmt formats Astro files natively. This also formats Astro code blocks in MDX through
-  // prettier-plugin-astro, which loads @astrojs/compiler-rs from the project.
   astro: true,
   bracketSameLine: false,
   bracketSpacing: true,
@@ -28,6 +26,9 @@ const config: FormatConfig & Required<Pick<FormatConfig, "printWidth">> = {
   },
   jsxSingleQuote: false,
   objectWrap: "preserve",
+  // Oxfmt loads both framework compilers for every MDX file, even one with no code blocks.
+  // Standalone Astro files use the native formatter: https://github.com/oxc-project/oxc/pull/31008
+  overrides: [{ files: ["**/*.mdx"], options: { astro: false, svelte: false } }],
   printWidth: 100,
   quoteProps: "as-needed",
   semi: false,

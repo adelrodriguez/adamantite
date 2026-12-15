@@ -163,7 +163,9 @@ Oxlint config imports the preset.
 
 Oxfmt formats Svelte files through a plugin that loads the project's Svelte compiler.
 Before 0.83, Oxfmt also needed a plugin for Astro files. Oxfmt 0.83 formats `.astro` files
-natively and still uses `@astrojs/compiler-rs` for Astro code blocks in MDX.
+natively. When the Astro or Svelte plugin is enabled for MDX, Oxfmt loads its compiler even
+for a plain heading. The format preset disables both plugins for `**/*.mdx` so that MDX files
+work in projects without either compiler.
 `assessPluginLanguages` in `src/lib/integrations/oxfmt/languages.ts` checks the installed
 Oxfmt version. For each framework the project declares that needs a plugin for standalone
 files, Doctor checks that Oxfmt can load a package in its optional peer range. The format

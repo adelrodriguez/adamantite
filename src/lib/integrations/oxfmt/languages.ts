@@ -60,7 +60,6 @@ export const assessPluginLanguages = Effect.fn("assessPluginLanguages")(function
     pluginLanguages,
     (language) =>
       Effect.gen(function* () {
-        // Since 0.83 only Astro fences inside MDX use the optional compiler.
         if (
           "nativeSince" in language
           && Result.isSuccess(formatterVersion)

@@ -746,7 +746,6 @@ try {
     env: monorepoEnv,
   })
 
-  // Give each stage a real finding. Agents see no stage headings.
   const unusedFile = join(monorepoFixture, "packages", "first", "src", "unused.ts")
   writeFileSync(unusedFile, "export const unused = true\n")
 

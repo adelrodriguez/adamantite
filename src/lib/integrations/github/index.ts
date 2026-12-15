@@ -4,6 +4,7 @@ import * as Yaml from "effect/encoding/Yaml"
 import * as Option from "effect/Option"
 import * as Path from "effect/Path"
 import * as Predicate from "effect/Predicate"
+import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
 import type { Finding, Integration } from "#lib/integrations/base.ts"
 import type { Selection } from "#lib/project/selection.ts"
@@ -22,7 +23,6 @@ import {
   formatRunScript,
   getRunVerb,
 } from "#lib/project/package-manager.ts"
-import { FailedToParseYaml } from "#lib/shared/errors.ts"
 import { readFileIfFile } from "#lib/shared/filesystem.ts"
 import { fillTemplate } from "#lib/shared/template.ts"
 
@@ -65,7 +65,13 @@ const Matrix = Schema.Struct({
   include: Schema.Array(Schema.Struct({ command: Schema.optionalKey(Schema.String) })),
 })
 
-function readJobs(jobs: ReadonlyArray<typeof Job.Type>) {
+function readJobs(content: string) {
+  const jobs = Yaml.parse(content).pipe(
+    Result.flatMap(Schema.decodeUnknownResult(Workflow)),
+    Result.map((workflow) => Object.values(workflow.jobs)),
+    Result.getOrElse(() => [])
+  )
+
   const steps = jobs.flatMap((job) => job.steps ?? [])
 
   const matrixCommands = jobs.flatMap((job) =>
@@ -191,16 +197,6 @@ const readWorkflowSetup = Effect.fn("readWorkflowSetup")(function* (
   })
 })
 
-const parseJobs = (content: string, path: string) =>
-  Effect.try({
-    catch: (cause) => new FailedToParseYaml({ cause, path }),
-    try: () => Yaml.parse(content),
-  }).pipe(
-    Effect.flatMap(Schema.decodeUnknownEffect(Workflow)),
-    Effect.map(({ jobs }) => Object.values(jobs)),
-    Effect.option
-  )
-
 const assess = Effect.fn("assess")(function* (cwd: string, selection: Selection) {
   const path = yield* Path.Path
   const setup = yield* readWorkflowSetup(cwd, selection)
@@ -230,8 +226,7 @@ const assess = Effect.fn("assess")(function* (cwd: string, selection: Selection)
     }
   }
 
-  const jobs = yield* parseJobs(workflow.value, path.join(cwd, WORKFLOW_PATH))
-  const { commands, nodeVersions } = readJobs(Option.getOrElse(jobs, () => []))
+  const { commands, nodeVersions } = readJobs(workflow.value)
   const hasHardcodedNodeVersion = nodeVersions.some((version) => /^\d/.test(`${version}`))
 
   const missingScripts = getCIWorkflowEntries(setup.packageManager, selection.scripts)

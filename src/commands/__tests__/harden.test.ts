@@ -11,11 +11,10 @@ import * as Predicate from "effect/Predicate"
 import * as ChildProcess from "effect/process/ChildProcess"
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner"
 import * as Schema from "effect/Schema"
-import * as Sink from "effect/Sink"
-import * as Stream from "effect/Stream"
 import { TestClock } from "effect/testing"
 import type { AgentReach } from "#lib/hardening/agent-reach.ts"
 import type { Selection } from "#lib/project/selection.ts"
+import { makeProcessHandle } from "#__tests__/child-process.ts"
 import {
   makeHandoffRunner,
   makeLockfileFile,
@@ -266,22 +265,6 @@ interface ProcessOptions {
   readonly probeReport?: string
 }
 
-function makeHandle(exitCode: number, stdout: string) {
-  return ChildProcessSpawner.makeHandle({
-    all: Stream.empty,
-    exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(exitCode)),
-    getInputFd: () => Sink.drain,
-    getOutputFd: () => Stream.empty,
-    isRunning: Effect.succeed(false),
-    kill: () => Effect.void,
-    pid: ChildProcessSpawner.ProcessId(1),
-    stderr: Stream.empty,
-    stdin: Sink.drain,
-    stdout: Stream.make(new TextEncoder().encode(stdout)),
-    unref: Effect.succeed(Effect.void),
-  })
-}
-
 function makeProcessLayer(files: FileSystemTestContext, processes: ProcessOptions = {}) {
   const {
     exitCode = 0,
@@ -327,7 +310,7 @@ function makeProcessLayer(files: FileSystemTestContext, processes: ProcessOption
     ChildProcessSpawner.make((command) => {
       if (ChildProcess.isStandardCommand(command) && command.command === "git") {
         return Effect.succeed(
-          makeHandle(exitCode, exitCode === 0 ? getGitOutput(command.args) : "")
+          makeProcessHandle(exitCode, { stdout: exitCode === 0 ? getGitOutput(command.args) : "" })
         )
       }
 
@@ -338,7 +321,9 @@ function makeProcessLayer(files: FileSystemTestContext, processes: ProcessOption
         && command.args.includes("--debug=files")
       ) {
         return Effect.succeed(
-          makeHandle(oxlintExitCode, oxlintExitCode === 0 ? getOxlintOutput() : "")
+          makeProcessHandle(oxlintExitCode, {
+            stdout: oxlintExitCode === 0 ? getOxlintOutput() : "",
+          })
         )
       }
 
@@ -348,7 +333,7 @@ function makeProcessLayer(files: FileSystemTestContext, processes: ProcessOption
         && command.args[0] === OXLINT_COMMAND.args[0]
         && command.args.includes("--disable-nested-config")
       ) {
-        return Effect.succeed(makeHandle(0, probeReport))
+        return Effect.succeed(makeProcessHandle(0, { stdout: probeReport }))
       }
 
       return Effect.die(

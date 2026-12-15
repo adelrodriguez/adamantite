@@ -10,18 +10,14 @@ import * as ChildProcess from "effect/process/ChildProcess"
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner"
 import * as Sink from "effect/Sink"
 import * as Stdio from "effect/Stdio"
-import * as Stream from "effect/Stream"
 import * as TestConsole from "effect/testing/TestConsole"
+import { makeProcessHandle } from "#__tests__/child-process.ts"
 import {
   CommandRunner,
   type CommandRunOptions,
   type OutputSink,
 } from "#lib/shared/command-runner.ts"
 import { CommandFailed, PackageNotInstalled } from "#lib/shared/errors.ts"
-
-function toStream(text: string | undefined) {
-  return text === undefined ? Stream.empty : Stream.succeed(new TextEncoder().encode(text))
-}
 
 function makeSpawnerLayer(
   spawned: ChildProcess.CommandOptions[],
@@ -33,21 +29,7 @@ function makeSpawnerLayer(
         spawned.push(command.options)
       }
 
-      return Effect.succeed(
-        ChildProcessSpawner.makeHandle({
-          all: Stream.empty,
-          exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
-          getInputFd: () => Sink.drain,
-          getOutputFd: () => Stream.empty,
-          isRunning: Effect.succeed(false),
-          kill: () => Effect.void,
-          pid: ChildProcessSpawner.ProcessId(1),
-          stderr: toStream(output.stderr),
-          stdin: Sink.drain,
-          stdout: toStream(output.stdout),
-          unref: Effect.succeed(Effect.void),
-        })
-      )
+      return Effect.succeed(makeProcessHandle(0, output))
     })
   )
 }

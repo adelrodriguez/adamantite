@@ -40,14 +40,16 @@ function makeProject(files: Record<string, string> = {}) {
 }
 
 describe("GitHub Actions setup", () => {
-  it.effect("create the workflow for the CI scripts of the selection", () =>
+  it.effect("create a workflow that Doctor recognizes as running the selected scripts", () =>
     Effect.gen(function* () {
       const files = makeProject()
       const { exit, output } = yield* runLifecycle("init", files, INIT_ARGS)
+      const doctor = yield* runLifecycle("doctor", files)
 
       expect(getFailure(exit)).toStrictEqual(findingsLeft("init"))
       expect(files.read(WORKFLOW)).toContain("command: bun run check")
       expect(output).toContain(`✔ \`${WORKFLOW}\` created.`)
+      expect(doctor.output).not.toContain("Outdated Adamantite workflow")
     })
   )
 
@@ -65,8 +67,8 @@ describe("GitHub Actions setup", () => {
 
         yield* runCommand(initCommand, INIT_ARGS, { files, layers: [installer.layer] })
 
-        const { jobs } = yield* Schema.decodeUnknownEffect(Workflow)(
-          Yaml.parse(files.read(WORKFLOW))
+        const { jobs } = yield* Effect.fromResult(Yaml.parse(files.read(WORKFLOW))).pipe(
+          Effect.flatMap(Schema.decodeUnknownEffect(Workflow))
         )
 
         const steps = jobs.verify.steps

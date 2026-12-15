@@ -81,6 +81,19 @@ function assess({ declares, installed }: Fixture) {
 }
 
 describe("plugin languages", () => {
+  it.effect(
+    "accept an Astro project without the compiler when Oxfmt formats Astro files natively",
+    () =>
+      Effect.gen(function* () {
+        const result = yield* assess({
+          declares: { astro: "6.1.0" },
+          installed: { astro: "6.1.0", oxfmt: "0.83.0" },
+        })
+
+        expect(result).toMatchObject({ findings: [] })
+      })
+  )
+
   it.effect("report an Astro project whose Oxfmt cannot load the Astro compiler", () =>
     Effect.gen(function* () {
       // Astro 6 depends on @astrojs/compiler, not on @astrojs/compiler-rs.

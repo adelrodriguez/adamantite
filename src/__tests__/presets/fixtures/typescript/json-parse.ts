@@ -15,15 +15,19 @@ doNotExecute(() => {
 
 // A reviver gets unknown values, not any.
 doNotExecute(() => {
-  JSON.parse("{}", function (key, value) {
+  const parsed = JSON.parse("{}", function (key, value, ...context) {
+    type Context = "rawJSON" extends keyof JSON ? [{ source?: string }] : [];
     type tests = [
       Expect<Equal<typeof key, string>>,
       Expect<Equal<typeof value, unknown>>,
       Expect<Equal<typeof this, unknown>>,
+      Expect<Equal<typeof context, Context>>,
     ];
 
     return value;
   });
+
+  type tests = [Expect<Equal<typeof parsed, unknown>>];
 });
 
 // An annotated reviver also gives an unknown result, not the library's any.

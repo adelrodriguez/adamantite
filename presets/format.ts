@@ -4,9 +4,8 @@ import type { PresetIdentity } from "./identity.ts"
 const config: FormatConfig & Required<Pick<FormatConfig, "printWidth">> = {
   [Symbol.for("adamantite.preset")]: { module: "adamantite/format" } satisfies PresetIdentity,
   arrowParens: "always",
-  // Oxfmt formats Astro and Svelte files through bundled Prettier plugins, which import a package
-  // from the project: `@astrojs/compiler-rs`, which Astro 7 installs, and the compiler of Svelte 5.
-  // Oxfmt loads the package only when it formats such a file.
+  // Oxfmt formats Astro files natively. This also formats Astro code blocks in MDX through
+  // prettier-plugin-astro, which loads @astrojs/compiler-rs from the project.
   astro: true,
   bracketSameLine: false,
   bracketSpacing: true,

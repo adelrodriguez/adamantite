@@ -50,7 +50,12 @@ const CJS_EXPORT = /^(?:module\s*\.\s*)?exports(?:\s*\.|\s*\[|$)/u
  * `printWidth` is the line width of the formatter. A statement that ends past it counts as
  * multiline, because the formatter wraps it.
  */
-type NodeTest = (node: ASTNode, sourceCode: SourceCode, printWidth: number) => boolean
+type NodeTest = (
+  node: ASTNode,
+  sourceCode: SourceCode,
+  printWidth: number,
+  blockEnds: ReadonlySet<number>
+) => boolean
 
 export interface NodeTestObject {
   test: NodeTest
@@ -181,7 +186,12 @@ function isCJSRequire(node: ASTNode): boolean {
  *
  * @returns `true` if the node is a block-like statement.
  */
-function isBlockLikeStatement(node: ASTNode, sourceCode: SourceCode): boolean {
+function isBlockLikeStatement(
+  node: ASTNode,
+  sourceCode: SourceCode,
+  _printWidth: number,
+  blockEnds: ReadonlySet<number>
+): boolean {
   // do-while with a block is a block-like statement.
   if (node.type === "DoWhileStatement" && node.body.type === "BlockStatement") {
     return true
@@ -197,15 +207,7 @@ function isBlockLikeStatement(node: ASTNode, sourceCode: SourceCode): boolean {
   // Checks the last token is a closing brace of blocks.
   const lastToken = sourceCode.getLastToken(node, isNotSemicolonToken)
 
-  const belongingNode =
-    lastToken && isClosingBraceToken(lastToken)
-      ? sourceCode.getNodeByRangeIndex(lastToken.range[0])
-      : null
-
-  return (
-    !!belongingNode
-    && (belongingNode.type === "BlockStatement" || belongingNode.type === "SwitchStatement")
-  )
+  return !!lastToken && isClosingBraceToken(lastToken) && blockEnds.has(lastToken.range[1])
 }
 
 /**
@@ -554,15 +556,16 @@ const StatementTypes = new Map<string, NodeTestObject>([
       [
         `singleline-${key}`,
         {
-          test: (node, sourceCode, printWidth) =>
-            value.test(node, sourceCode, printWidth) && fitsOnOneLine(node, sourceCode, printWidth),
+          test: (node, sourceCode, printWidth, blockEnds) =>
+            value.test(node, sourceCode, printWidth, blockEnds)
+            && fitsOnOneLine(node, sourceCode, printWidth),
         },
       ],
       [
         `multiline-${key}`,
         {
-          test: (node, sourceCode, printWidth) =>
-            value.test(node, sourceCode, printWidth)
+          test: (node, sourceCode, printWidth, blockEnds) =>
+            value.test(node, sourceCode, printWidth, blockEnds)
             && !fitsOnOneLine(node, sourceCode, printWidth),
         },
       ],
@@ -589,6 +592,7 @@ export default function createPaddingLineRule<Extra extends string = never>(
       const printWidth = readPrintWidth(context)
 
       const selectorMatchedNodes = new Map<string, Set<ASTNode>>()
+      const blockEnds = new Set<number>()
       const pendingPairs: Array<{ prevNode: ASTNode; nextNode: ASTNode }> = []
 
       function collectSelectorOption(option: PolicyStatementOption<Extra>): void {
@@ -681,7 +685,7 @@ export default function createPaddingLineRule<Extra extends string = never>(
           throw new Error(`Padding rule invariant: unsupported statement type ${type}`)
         }
 
-        return statementType.test(innerStatementNode, sourceCode, printWidth)
+        return statementType.test(innerStatementNode, sourceCode, printWidth, blockEnds)
       }
 
       /**
@@ -799,6 +803,14 @@ export default function createPaddingLineRule<Extra extends string = never>(
         enterScope()
       }
 
+      // Oxlint 1.97 crashes in getNodeByRangeIndex inside TypeScript modules. Use the end
+      // offsets from this traversal until the minimum Oxlint includes the fix for
+      // https://github.com/oxc-project/oxc/issues/30960.
+      function enterBlock(node: ESTree.BlockStatement | ESTree.SwitchStatement): void {
+        blockEnds.add(node.range[1])
+        enterScope()
+      }
+
       const selectorMatchListeners = Object.fromEntries(
         Array.from(selectorMatchedNodes.keys(), (selector) => [
           selector,
@@ -810,7 +822,7 @@ export default function createPaddingLineRule<Extra extends string = never>(
 
       return {
         ":statement": verify,
-        BlockStatement: enterScope,
+        BlockStatement: enterBlock,
         "BlockStatement:exit": exitScope,
         Program: enterScope,
         "Program:exit": () => {
@@ -821,7 +833,7 @@ export default function createPaddingLineRule<Extra extends string = never>(
         "StaticBlock:exit": exitScope,
         SwitchCase: verifyThenEnterScope,
         "SwitchCase:exit": exitScope,
-        SwitchStatement: enterScope,
+        SwitchStatement: enterBlock,
         "SwitchStatement:exit": exitScope,
         TSDeclareFunction: verifyThenEnterScope,
         "TSDeclareFunction:exit": exitScope,

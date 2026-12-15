@@ -14,7 +14,7 @@ export function functionParameterTypeAnnotation(
   }
 
   if (parameter.type === "AssignmentPattern") {
-    return parameter.typeAnnotation ?? functionParameterTypeAnnotation(parameter.left)
+    return functionParameterTypeAnnotation(parameter.left)
   }
 
   return parameter.typeAnnotation

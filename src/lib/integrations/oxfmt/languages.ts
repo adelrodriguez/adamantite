@@ -9,12 +9,12 @@ import * as Project from "#lib/project/index.ts"
 import { resolvePackageDirectory } from "#lib/project/module-resolver.ts"
 import { readPackageJson } from "#lib/project/package-json.ts"
 
-// Oxfmt formats each of these languages only through a bundled Prettier plugin, which imports a
-// package from the project.
+// Older Oxfmt versions need a plugin even for standalone Astro files.
 interface PluginLanguage {
   readonly editors: { readonly vscode: string; readonly zed: string }
   readonly framework: string
   readonly name: string
+  readonly nativeSince?: SemVer.SemVer
   readonly option: keyof FormatConfig
   // The installed Oxfmt names the versions of this package that it supports as an optional peer
   // dependency.
@@ -27,6 +27,7 @@ export const pluginLanguages = [
     editors: { vscode: "astro", zed: "Astro" },
     framework: "astro",
     name: "Astro",
+    nativeSince: SemVer.parseUnsafe("0.83.0"),
     option: "astro",
     requires: "@astrojs/compiler-rs",
     upgrade:
@@ -53,11 +54,21 @@ export const assessPluginLanguages = Effect.fn("assessPluginLanguages")(function
   }
 
   const { peerDependencies = {}, version: oxfmtVersion = "" } = yield* readPackageJson(oxfmt.value)
+  const formatterVersion = SemVer.parse(oxfmtVersion)
 
   const findings = yield* Effect.forEach(
     pluginLanguages,
     (language) =>
       Effect.gen(function* () {
+        // Since 0.83 only Astro fences inside MDX use the optional compiler.
+        if (
+          "nativeSince" in language
+          && Result.isSuccess(formatterVersion)
+          && SemVer.isGreaterThanOrEqualTo(formatterVersion.success, language.nativeSince)
+        ) {
+          return []
+        }
+
         const declared =
           packageJson.devDependencies?.[language.framework]
           ?? packageJson.dependencies?.[language.framework]

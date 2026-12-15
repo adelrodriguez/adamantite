@@ -34,6 +34,7 @@ const EXCLUDED_RULES = new Set([
   "new-promise",
   "node-builtin-import",
   "prefer-effect-array",
+  "prefer-effect-number",
   "prefer-effect-record",
   "prefer-effect-string",
   "process-env",
@@ -44,6 +45,7 @@ const EXCLUDED_RULES = new Set([
   // They depend on the project layout or on library-authoring choices.
   "deterministic-keys",
   "missing-pipeable-signature",
+  "no-static-layer-on-service",
   "prefer-barrel-import",
   "prefer-namespace-import",
   // They are a style preference and report no defect.
@@ -54,11 +56,6 @@ const EXCLUDED_RULES = new Set([
   "yield-in-call-argument",
   // `Effect.Service` exists only in Effect v3.
   "missing-effect-service-dependency",
-  // TEMPORARY: It reports an `Effect.flatMap` whose callback builds the inner effect from state that
-  // the outer effect changes, where `Effect.zipWith` gives a different result. Turn the rule on in
-  // the effect preset again when an `@effect/tsgo` release stops reporting that case:
-  // https://github.com/Effect-TS/tsgo/issues/1085
-  "flat-map-map-to-zip-with",
 ])
 
 const require = createRequire(import.meta.url)
@@ -237,7 +234,7 @@ describe("effect preset", () => {
       ].join("\n"),
     })
 
-    expect(diagnostics.map(({ code }) => code)).toEqual(
+    expect(diagnostics.map(({ code }) => code)).toStrictEqual(
       expect.arrayContaining([
         `${NAMESPACE}(timeout-catch-tag-to-timeout-or-else)`,
         `${NAMESPACE}(map-some-catch-no-such-element)`,
@@ -249,6 +246,12 @@ describe("effect preset", () => {
   // https://github.com/Effect-TS/tsgo/issues/1085
   it("suggest zipWith only for an independent effect that already exists", () => {
     const diagnostics = lint({
+      "snapshot.ts": [
+        'import * as Effect from "effect/Effect"',
+        "let state = 0",
+        "const advance = Effect.sync(() => ++state)",
+        "export const sum = advance.pipe(Effect.flatMap((a) => Effect.succeed(state).pipe(Effect.map((b) => a + b))))",
+      ].join("\n"),
       "sum.ts": [
         'import * as Effect from "effect/Effect"',
         "let state = 0",
@@ -256,16 +259,12 @@ describe("effect preset", () => {
         "const other = Effect.succeed(1)",
         "export const sum = advance.pipe(Effect.flatMap((a) => other.pipe(Effect.map((b) => a + b))))",
       ].join("\n"),
-      "snapshot.ts": [
-        'import * as Effect from "effect/Effect"',
-        "let state = 0",
-        "const advance = Effect.sync(() => ++state)",
-        "export const sum = advance.pipe(Effect.flatMap((a) => Effect.succeed(state).pipe(Effect.map((b) => a + b))))",
-      ].join("\n"),
     })
 
     expect(
-      diagnostics.filter(({ code }) => code === `${NAMESPACE}(flat-map-map-to-zip-with)`).map(({ filename }) => filename)
+      diagnostics
+        .filter(({ code }) => code === `${NAMESPACE}(flat-map-map-to-zip-with)`)
+        .map(({ filename }) => filename)
     ).toStrictEqual(["sum.ts"])
   })
 

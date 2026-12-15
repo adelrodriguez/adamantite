@@ -59,7 +59,7 @@ function makeFileInfo(type: FileSystem.File.Type, size: number): FileSystem.File
 }
 
 export function createFileSystemTestContext(options?: {
-  readonly files?: Record<string, string>
+  readonly files?: Record<string, string> | undefined
   readonly links?: Record<string, string>
   readonly root?: string
 }): FileSystemTestContext {

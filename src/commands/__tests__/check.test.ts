@@ -47,7 +47,11 @@ function makeInstalledLayer(tool: "oxfmt" | "oxlint") {
   })
 }
 
-function makeSetupFiles(options: { installed: string; recorded?: string; selection?: Selection }) {
+function makeSetupFiles(options: {
+  installed: string
+  recorded?: string | undefined
+  selection?: Selection | undefined
+}) {
   const files = createFileSystemTestContext({
     files: makeAdamantitePackageFile(options.installed),
   })

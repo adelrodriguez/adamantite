@@ -1,7 +1,7 @@
 import type { ESTree, Rule } from "@oxlint/plugins"
 
 import { isStringLiteral, staticKeyName } from "../../shared/ast.ts"
-import { isMatchPatternObject, propertyName } from "../shared/tagged-values.ts"
+import { isMatchPatternObject } from "../shared/tagged-values.ts"
 
 // These Effect constructors take `_tag` as data, such as the error code of a `SystemError`.
 const TAG_INPUT_CONSTRUCTORS = new Set([
@@ -50,7 +50,7 @@ const rule: Rule = {
         const tag = node.properties.find(
           (property) =>
             property.type === "Property"
-            && propertyName(property) === "_tag"
+            && staticKeyName(property.key, property.computed) === "_tag"
             && isStringLiteral(property.value)
         )
 

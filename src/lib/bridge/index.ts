@@ -45,7 +45,7 @@ export const check = Effect.fn("Bridge.check")(function* (
     readonly allowWarnings?: boolean
     readonly files?: readonly string[]
     readonly forwardedArguments?: readonly string[]
-    readonly only?: "format" | "lint"
+    readonly only?: "format" | "lint" | undefined
     readonly selection?: Option.Option<Selection>
   } = {}
 ) {
@@ -94,7 +94,7 @@ export const fix = Effect.fn("Bridge.fix")(function* (options: {
   readonly files?: readonly string[]
   readonly forwardedArguments?: readonly string[]
   readonly level?: FixLevel
-  readonly only?: "format" | "lint"
+  readonly only?: "format" | "lint" | undefined
   readonly selection?: Option.Option<Selection>
 }) {
   const { files = [], forwardedArguments = [], level = "safe", only } = options
@@ -143,7 +143,7 @@ export const fix = Effect.fn("Bridge.fix")(function* (options: {
 export const analyze = Effect.fn("Bridge.analyze")(function* (options: {
   readonly fix?: boolean
   readonly forwardedArguments?: readonly string[]
-  readonly only?: "monorepo" | "unused"
+  readonly only?: "monorepo" | "unused" | undefined
   readonly selection?: Option.Option<Selection>
   readonly strict?: boolean
 }) {

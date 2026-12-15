@@ -15,7 +15,10 @@ const RESETS = join(REPO_ROOT, "presets/typescript/resets")
 
 const FIXTURES = join(REPO_ROOT, "src/__tests__/presets/fixtures/typescript")
 
-function checkFixtures(compiler: "tsc" | "tsrs", config: "tsconfig.json" | "tsconfig.without-resets.json") {
+function checkFixtures(
+  compiler: "tsc" | "tsrs",
+  config: "tsconfig.json" | "tsconfig.without-resets.json"
+) {
   const result = spawnSync(join(REPO_ROOT, "node_modules/.bin", compiler), ["-p", config], {
     cwd: FIXTURES,
     encoding: "utf8",
@@ -147,9 +150,12 @@ describe("the type resets", () => {
     expect(resets.filter((reset) => !fixtures.includes(`${reset}.ts`))).toStrictEqual([])
   })
 
-  it.each(["tsc", "tsrs"] as const)("pass every fixture with the typescript preset under %s", (compiler) => {
-    expect(checkFixtures(compiler, "tsconfig.json")).toStrictEqual(PASSED)
-  })
+  it.each(["tsc", "tsrs"] as const)(
+    "pass every fixture with the typescript preset under %s",
+    (compiler) => {
+      expect(checkFixtures(compiler, "tsconfig.json")).toStrictEqual(PASSED)
+    }
+  )
 
   it("fail every fixture without the resets, so each fixture tests a reset", () => {
     const { output } = checkFixtures("tsc", "tsconfig.without-resets.json")

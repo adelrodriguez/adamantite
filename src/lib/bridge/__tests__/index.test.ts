@@ -96,7 +96,7 @@ describe.each(IDIOM_TREES)("$preset idioms", ({ allowedUnstableApis, preset, sec
 
     beforeAll(() => {
       project = createFixtureProject({
-        allowedUnstableApis,
+        allowedUnstableApis: allowedUnstableApis ?? [],
         fixturesDir: idiomsDir,
         options: STACK_OPTIONS,
         presets: listStackPresets(stack),

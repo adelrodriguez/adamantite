@@ -30,7 +30,7 @@ export default defineConfig({
     // `describe` and `it` blocks, so their calls are tests, not setup code.
     {
       files: testFiles,
-      plugins: vitest.plugins,
+      plugins: vitest.plugins ?? [],
       rules: {
         "vitest/require-hook": [
           "error",
@@ -38,9 +38,9 @@ export default defineConfig({
         ],
       },
     },
-    // A type reset merges a declaration into a built-in global, such as `interface Array<T>`. Only
-    // a script file can declare globals without `declare global`, so the resets reference each
-    // other by path instead of an import, and keep interfaces with call signatures. They also
+    // A type reset merges a declaration into a built-in global, such as `interface Array<T>`. Most
+    // resets are scripts, so they reference each other by path. The ES2026 JSON overload needs
+    // a module with `declare global`. Resets keep interfaces with call signatures and
     // restate library parameters, such as `{}` and `Function`. A narrower parameter would send some
     // calls to the library overload that returns `any`.
     {

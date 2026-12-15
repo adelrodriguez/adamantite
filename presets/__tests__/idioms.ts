@@ -69,10 +69,8 @@ export const IDIOM_TREES: readonly IdiomTree[] = [
     secondPasses: [],
   },
   {
-    // `jest/prefer-strict-equal` writes `toStrictEqual(3)`, and `jest/prefer-to-be` then writes
-    // `toBe(3)` in the next pass.
     preset: "jest",
-    secondPasses: [{ file: "equal.test.ts", issue: ONE_FIX_PASS }],
+    secondPasses: [],
   },
   {
     // Oxlint lints the script of a `.vue` file, and Oxfmt formats the whole file. No rule reads a

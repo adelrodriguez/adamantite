@@ -224,6 +224,51 @@ describe("effect preset", () => {
     ])
   })
 
+  // Effect 4.2 changed the data-first overload of catchTag. Older builds of @effect/tsgo
+  // stopped recognizing that overload in both rules.
+  it("recognize data-first catchTag calls through the Effect bridge", () => {
+    const diagnostics = lint({
+      "lookup.ts": [
+        'import { Effect, Option } from "effect"',
+        "declare const task: Effect.Effect<string>",
+        'export const timed = Effect.catchTag(Effect.timeout(task, 1), "TimeoutError", () => Effect.succeed("fallback"))',
+        "declare const name: string | undefined",
+        'export const result = Effect.catchTag(Effect.fromNullishOr(name).pipe(Effect.map(Option.some)), "NoSuchElementError", () => Effect.succeed(Option.none()))',
+      ].join("\n"),
+    })
+
+    expect(diagnostics.map(({ code }) => code)).toEqual(
+      expect.arrayContaining([
+        `${NAMESPACE}(timeout-catch-tag-to-timeout-or-else)`,
+        `${NAMESPACE}(map-some-catch-no-such-element)`,
+      ])
+    )
+  })
+
+  // Moving the read of state before the first effect runs changes the sum.
+  // https://github.com/Effect-TS/tsgo/issues/1085
+  it("suggest zipWith only for an independent effect that already exists", () => {
+    const diagnostics = lint({
+      "sum.ts": [
+        'import * as Effect from "effect/Effect"',
+        "let state = 0",
+        "const advance = Effect.sync(() => ++state)",
+        "const other = Effect.succeed(1)",
+        "export const sum = advance.pipe(Effect.flatMap((a) => other.pipe(Effect.map((b) => a + b))))",
+      ].join("\n"),
+      "snapshot.ts": [
+        'import * as Effect from "effect/Effect"',
+        "let state = 0",
+        "const advance = Effect.sync(() => ++state)",
+        "export const sum = advance.pipe(Effect.flatMap((a) => Effect.succeed(state).pipe(Effect.map((b) => a + b))))",
+      ].join("\n"),
+    })
+
+    expect(
+      diagnostics.filter(({ code }) => code === `${NAMESPACE}(flat-map-map-to-zip-with)`).map(({ filename }) => filename)
+    ).toStrictEqual(["sum.ts"])
+  })
+
   // The Effect bridge swaps only Oxlint's binding. The plugin loads the binding of `oxfmt`, so it
   // fails to load when the swap also reaches other napi-rs packages, as a lasting
   // `NAPI_RS_NATIVE_LIBRARY_PATH` does.

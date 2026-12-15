@@ -13,9 +13,9 @@ const presetRules = Object.keys(reactStrict.rules ?? {}).filter((name) =>
 )
 
 describe("react-strict preset", () => {
-  it("have fixtures for exactly the rules the preset enables", () => {
+  it("cover the first-party rules and the forwarded setter that react/set-state-in-effect misses", () => {
     expect(listFixtureRules(FIXTURES_DIR)).toStrictEqual(
-      EffectArray.sort(presetRules, Order.String)
+      EffectArray.sort([...presetRules, "react-doctor/forwarded-set-state-in-effect"], Order.String)
     )
   })
 })

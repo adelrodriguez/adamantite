@@ -147,8 +147,10 @@ describe("readSuppressions", () => {
     })
   )
 
-  it.live("count none in a file that does not parse or that the config ignores", () =>
+  it.live("count none in a dependency, a file that does not parse or a file the config ignores", () =>
     Effect.gen(function* () {
+      write("node_modules/dep/index.d.ts", "// @ts-ignore\nexport declare const value: string\n")
+      write("packages/web/node_modules/dep/index.js", "/* eslint-disable no-alert */\nalert(1)\n")
       write("src/broken.ts", "// oxlint-disable\nexport const = ;\n")
       write("src/fixtures/bad.ts", "// oxlint-disable-next-line no-alert\nalert(1)\n")
 

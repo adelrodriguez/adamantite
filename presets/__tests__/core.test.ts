@@ -341,6 +341,22 @@ describe("core preset", () => {
     expect(lint("index.ts", `${source}\n`)).toContain(code)
   })
 
+  it("report a plain object used where a class instance is required", () => {
+    const codes = lint(
+      "account.ts",
+      [
+        "export class Account {",
+        "  readonly id: string = crypto.randomUUID()",
+        "}",
+        "",
+        "export const account: Account = { id: 'unverified' }",
+        "",
+      ].join("\n")
+    )
+
+    expect(codes).toStrictEqual(["typescript(no-unsafe-class-instance-assignment)"])
+  })
+
   it("report a union of a promise and its awaited type in a condition", () => {
     const codes = lint(
       "index.ts",

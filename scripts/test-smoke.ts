@@ -598,10 +598,18 @@ try {
     rmSync(ruleTypesProbe)
   }
 
+  const guide = join(fixture, "src", "guide.mdx")
+  const home = join(fixture, "src", "home.astro")
+  writeFileSync(guide, "#   Guide\n")
+  writeFileSync(home, "<p  class='greeting'>Hello</p>\n")
+
   for (const command of ["fix", "check", "analyze"]) {
     console.info(`Running \`adamantite ${command}\` with the real tool binaries...`)
     run(process.execPath, [cliPath, command], { cwd: fixture, env: fixtureEnv })
   }
+
+  assertFileContains(guide, "# Guide")
+  assertFileContains(home, '<p class="greeting">Hello</p>')
 
   // With `NODE_DEBUG_NATIVE=COMPILE_CACHE`, Node.js logs each module that it reads or writes for the
   // compile cache, and `NODE_DISABLE_COMPILE_CACHE` turns the cache off.

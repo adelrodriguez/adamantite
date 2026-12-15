@@ -10,7 +10,7 @@ The managed tooling versions are now Oxlint 1.93.0, Oxfmt 0.78.0, tsrs 0.25.0-ts
 - Oxlint 1.92.0 and later find the `tsrs-lint` launcher in `node_modules/.bin` themselves. Outside Windows, the Oxlint entry that `adamantite check`, `adamantite fix`, and the editors run no longer names the launcher in `OXLINT_TSGOLINT_PATH`.
 - The effect preset enables the two new `@effect/tsgo` rules. `effecttsgo/missing-concurrency-option` reports an `Effect.all` or `Effect.forEach` call without a `concurrency` option, because these calls run one effect at a time unless the option says otherwise. `effecttsgo/on-exit-failure-to-on-error` reports an `Effect.onExit` callback that acts only on failure, which `Effect.onError` replaces.
 
-The runtime dependencies are now `effect`, `@effect/platform-node`, and `oxc-resolver`. Adamantite no longer installs `@clack/prompts`, `jsonc-parser`, `nypm`, `oxc-parser`, `@oxlint/plugins`, or `@effect/platform-node-shared`. `@effect/platform-node@4.1.2` depends on `@effect/platform-node-shared` at exactly `4.1.2`, so installs resolve the same version as before (#511). Adamantite reads JSON files with the parsers in Effect, so a parse error now shows one line and column, such as `Invalid JSONC at line 3, column 3`, and a `__proto__` key in a project file is read as an ordinary key.
+The only runtime dependency is `oxc-resolver`. Adamantite no longer installs `@clack/prompts`, `jsonc-parser`, `nypm`, `oxc-parser`, `@oxlint/plugins`, or `@effect/platform-node-shared`. Adamantite reads JSON files with the parsers in Effect, so a parse error now shows one line and column, such as `Invalid JSONC at line 3, column 3`, and a `__proto__` key in a project file is read as an ordinary key.
 
 To upgrade an existing project:
 

@@ -7,9 +7,8 @@ import * as Path from "effect/Path"
 import * as ChildProcess from "effect/process/ChildProcess"
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner"
 import * as Schema from "effect/Schema"
-import * as Sink from "effect/Sink"
-import * as Stream from "effect/Stream"
 import type { Selection, TypeScriptPreset } from "#lib/project/selection.ts"
+import { makeProcessHandle } from "#__tests__/child-process.ts"
 import {
   findingsLeft,
   getFailure,
@@ -59,19 +58,7 @@ function makeShowConfigLayer(showConfig: ShowConfig) {
           : ["./index.ts"]
 
       return Effect.succeed(
-        ChildProcessSpawner.makeHandle({
-          all: Stream.empty,
-          exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(result === "fails" ? 1 : 0)),
-          getInputFd: () => Sink.drain,
-          getOutputFd: () => Stream.empty,
-          isRunning: Effect.succeed(false),
-          kill: () => Effect.void,
-          pid: ChildProcessSpawner.ProcessId(1),
-          stderr: Stream.empty,
-          stdin: Sink.drain,
-          stdout: Stream.make(new TextEncoder().encode(JSON.stringify({ files }))),
-          unref: Effect.succeed(Effect.void),
-        })
+        makeProcessHandle(result === "fails" ? 1 : 0, { stdout: JSON.stringify({ files }) })
       )
     })
   )

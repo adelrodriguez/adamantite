@@ -67,8 +67,8 @@ describe("GitHub Actions setup", () => {
 
         yield* runCommand(initCommand, INIT_ARGS, { files, layers: [installer.layer] })
 
-        const { jobs } = yield* Schema.decodeUnknownEffect(Workflow)(
-          Yaml.parse(files.read(WORKFLOW))
+        const { jobs } = yield* Effect.fromResult(Yaml.parse(files.read(WORKFLOW))).pipe(
+          Effect.flatMap(Schema.decodeUnknownEffect(Workflow))
         )
 
         const steps = jobs.verify.steps

@@ -11,9 +11,8 @@ import * as Order from "effect/Order"
 import * as ChildProcess from "effect/process/ChildProcess"
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner"
 import * as Schema from "effect/Schema"
-import * as Sink from "effect/Sink"
-import * as Stream from "effect/Stream"
 import type { InitOptions } from "#commands/init.ts"
+import { makeProcessHandle } from "#__tests__/child-process.ts"
 import {
   type DependencyInstallerTestContext,
   createDependencyInstallerTestContext,
@@ -85,18 +84,8 @@ function createPackageManagerTestContext(options?: {
             )
           }
 
-          return ChildProcessSpawner.makeHandle({
-            all: Stream.empty,
-            exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(options?.failure ? 1 : 0)),
-            getInputFd: () => Sink.drain,
-            getOutputFd: () => Stream.empty,
-            isRunning: Effect.succeed(false),
-            kill: () => Effect.void,
-            pid: ChildProcessSpawner.ProcessId(1),
-            stderr: Stream.make(new TextEncoder().encode(options?.failure?.stderr ?? "")),
-            stdin: Sink.drain,
-            stdout: Stream.empty,
-            unref: Effect.succeed(Effect.void),
+          return makeProcessHandle(options?.failure ? 1 : 0, {
+            stderr: options?.failure?.stderr ?? "",
           })
         })
       )

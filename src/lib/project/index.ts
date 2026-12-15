@@ -1,5 +1,4 @@
 import type * as FileSystem from "effect/FileSystem"
-import type * as Result from "effect/Result"
 import { cwd } from "node:process"
 import type { PackageJson } from "type-fest"
 import * as Array from "effect/Array"
@@ -9,20 +8,17 @@ import * as Yaml from "effect/encoding/Yaml"
 import * as Layer from "effect/Layer"
 import * as Option from "effect/Option"
 import * as Path from "effect/Path"
+import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
 import * as SchemaTransformation from "effect/SchemaTransformation"
 import type { LintConfig } from "#lib/project/lint-config.ts"
+import type { ConfigLoadFailed, FailedToReadFile } from "#lib/shared/errors.ts"
 import {
   type CustomRuleDiscovery,
   discoverCustomRules,
 } from "#lib/project/custom-rules/discover.ts"
 import { type Lockfile, readLockfile } from "#lib/project/lockfile.ts"
 import { readPackageJson } from "#lib/project/package-json.ts"
-import {
-  type ConfigLoadFailed,
-  FailedToParseYaml,
-  type FailedToReadFile,
-} from "#lib/shared/errors.ts"
 import { readDirectoryIfExists, readFileIfExists } from "#lib/shared/filesystem.ts"
 
 export class Directory extends Context.Service<Directory, string>()(
@@ -56,40 +52,26 @@ const PnpmCatalogs = Schema.Struct({
 
 export type Catalogs = Readonly<Record<string, Readonly<Record<string, string>>>>
 
-const parseYaml = (content: string) =>
-  Effect.try({
-    catch: (cause) => new FailedToParseYaml({ cause, path: "pnpm-workspace.yaml" }),
-    try: () => Yaml.parse(content),
-  })
-
-const readPnpmWorkspacePatterns = (content: string) =>
-  parseYaml(content).pipe(
-    Effect.flatMap((parsed) => Schema.decodeUnknownEffect(PnpmWorkspace)(parsed)),
-    Effect.map(({ packages }) => packages),
-    Effect.orElseSucceed(() => [])
-  )
-
-const readPnpmCatalogs = (content: string) =>
-  parseYaml(content).pipe(
-    Effect.flatMap((parsed) => Schema.decodeUnknownEffect(PnpmCatalogs)(parsed)),
-    // pnpm names the `catalog` field the `default` catalog.
-    Effect.map(({ catalog, catalogs = {} }) =>
-      catalog === undefined ? catalogs : { ...catalogs, default: catalog }
-    ),
-    Effect.orElseSucceed(() => ({}))
-  )
-
 const readWorkspaceDeclarations = (cwd: string) =>
   Effect.gen(function* () {
     const path = yield* Path.Path
-    const pnpmWorkspace = yield* readFileIfExists(path.join(cwd, "pnpm-workspace.yaml"))
+    const file = yield* readFileIfExists(path.join(cwd, "pnpm-workspace.yaml"))
+    const workspace = Option.flatMap(file, (content) => Result.getSuccess(Yaml.parse(content)))
 
-    const [pnpmPatterns, catalogs] = Option.isSome(pnpmWorkspace)
-      ? yield* Effect.all(
-          [readPnpmWorkspacePatterns(pnpmWorkspace.value), readPnpmCatalogs(pnpmWorkspace.value)],
-          { concurrency: 1 }
-        )
-      : [[], {}]
+    const pnpmPatterns = Option.match(
+      Option.flatMap(workspace, Schema.decodeUnknownOption(PnpmWorkspace)),
+      { onNone: () => [], onSome: ({ packages }) => packages }
+    )
+
+    const catalogs = Option.match(
+      Option.flatMap(workspace, Schema.decodeUnknownOption(PnpmCatalogs)),
+      {
+        onNone: () => ({}),
+        // pnpm names the `catalog` field the `default` catalog.
+        onSome: ({ catalog, catalogs = {} }) =>
+          catalog === undefined ? catalogs : { ...catalogs, default: catalog },
+      }
+    )
 
     if (pnpmPatterns.length > 0) {
       return { catalogs, patterns: pnpmPatterns }

@@ -59,30 +59,6 @@
       "version": "11.24.2"
     },
     {
-      "name": "@effect/vitest",
-      "registry": "npm",
-      "source": {
-        "directory": "packages/vitest",
-        "host": "github.com",
-        "type": "repository",
-        "url": "https://github.com/Effect-TS/effect"
-      },
-      "tracking": "dependency",
-      "version": "4.1.2"
-    },
-    {
-      "name": "effect",
-      "registry": "npm",
-      "source": {
-        "directory": "packages/effect",
-        "host": "github.com",
-        "type": "repository",
-        "url": "https://github.com/Effect-TS/effect"
-      },
-      "tracking": "dependency",
-      "version": "4.1.2"
-    },
-    {
       "name": "vite-plus",
       "registry": "npm",
       "source": {
@@ -160,6 +136,30 @@
       },
       "tracking": "dependency",
       "version": "7.1.0-beta.tsrs4"
+    },
+    {
+      "name": "effect",
+      "registry": "npm",
+      "source": {
+        "directory": "packages/effect",
+        "host": "github.com",
+        "type": "repository",
+        "url": "https://github.com/Effect-TS/effect"
+      },
+      "tracking": "dependency",
+      "version": "4.2.1"
+    },
+    {
+      "name": "@effect/vitest",
+      "registry": "npm",
+      "source": {
+        "directory": "packages/vitest",
+        "host": "github.com",
+        "type": "repository",
+        "url": "https://github.com/Effect-TS/effect"
+      },
+      "tracking": "dependency",
+      "version": "4.2.1"
     }
   ]
 }

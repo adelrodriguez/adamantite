@@ -35,6 +35,8 @@ const EXCEPTIONS = {
   "src/__tests__/exports.test.ts": "Checks the `exports` of `package.json` against the README.",
   "src/__tests__/macro-cache.test.ts":
     "Checks the macro cache workaround of `vitest.config.ts`, until unplugin-macros sets the cache key.",
+  "src/__tests__/scripts.test.ts":
+    "Checks that the scripts of `package.json` build the CLI before they run it.",
   "src/__tests__/test-names.test.ts": "Checks the names of the test files.",
 } as const satisfies Readonly<Record<string, string>>
 

@@ -28,7 +28,6 @@ Read [CODING_STANDARDS.md](CODING_STANDARDS.md) for coding choices that require 
 
 ```sh
 pnpm run build         # Bundle the CLI and published presets into dist.
-pnpm run build:missing # Build only when dist has no build.
 pnpm run dev           # Rebuild when source files change.
 pnpm run test          # Run the Vitest suite: the unit and presets projects.
 pnpm run test:unit     # Run only the tests that start no process.
@@ -50,9 +49,7 @@ node bin/adamantite --help
 node bin/adamantite doctor
 ```
 
-`check` and `fix` run `build:missing` first, so they build the CLI only when `dist` has no build.
-After you change the CLI, run `pnpm run build`, or keep `pnpm run dev` running, so that they run
-your change.
+`check` and `fix` run `pnpm run build` first, so they always run the current source.
 
 Build and verify the packaged CLI:
 

@@ -169,19 +169,27 @@ the packages that keep the version of one of them, such as `@vitest/ui`, and eve
 It applies each override and runs the same tests again: the candidate. The script installs the
 fixture packages before it starts Vitest, so the report names their versions and a failed install
 is not a test failure. The `globalSetup` of the tests then repeats the frozen install.
+
+If the candidate fails and its `@effect/tsgo` lacks an Oxlint or tsrs build, the script runs the
+suite again with the newest builds in the installed platform package. It changes only the tools
+that lack a build, keeping `@oxlint/plugins` at the Oxlint version when it changes Oxlint. The
+report shows this result separately. The original candidate still fails the job. The artifacts
+keep both runs, with the second run's lockfile changes in `compatible.diff`.
+
 `scripts/latest-reporter.ts` writes the results of each run with the errors of each failure, and
 with the diff when Vitest gives one. The report names the fixture files and the rules that a
 failure message names, when it names any. The steps share a budget of 45 minutes, so a step that
 hangs ends before the job limit of the workflow, and the run still writes a report. Before it starts, `run` deletes the report files that `run` and `publish`
 write, and the override logs, from the report folder, and no other file. The report has one outcome:
 
-| Outcome            | When                                                                                                                                                                             |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pass`             | The candidate passes, and no test regresses.                                                                                                                                     |
-| `baseline-failure` | The baseline fails, so the run tests no newest version. Fix the tested `HEAD` first, which is `main` in the weekly workflow.                                                     |
-| `install-failure`  | The update or an override does not install.                                                                                                                                      |
-| `process-failure`  | The baseline or the candidate writes no result, the candidate passes no test, such as when a test module cannot load its imports, or the candidate fails without a failing test. |
-| `regression`       | A test or a test module fails in the candidate, or a test that the baseline passes skips or does not run in the candidate.                                                       |
+| Outcome             | When                                                                                                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pass`              | The candidate passes, and no test regresses.                                                                                                                                     |
+| `baseline-failure`  | The baseline fails, so the run tests no newest version. Fix the tested `HEAD` first, which is `main` in the weekly workflow.                                                     |
+| `install-failure`   | The update or an override does not install.                                                                                                                                      |
+| `process-failure`   | The baseline or the candidate writes no result, the candidate passes no test, such as when a test module cannot load its imports, or the candidate fails without a failing test. |
+| `regression`        | A test or a test module fails in the candidate, or a test that the baseline passes skips or does not run in the candidate.                                                       |
+| `unsupported-build` | The candidate has failing tests and lacks an Effect build for Oxlint or tsrs. The suite passes with matching builds.                                                             |
 
 A test that both runs skip is not a failure, because the environment skips it, such as a Bun test
 on a machine without Bun. `node scripts/test-latest.ts publish --out <folder> --repo <owner/name>`

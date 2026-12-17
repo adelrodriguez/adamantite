@@ -28,6 +28,7 @@ Read [CODING_STANDARDS.md](CODING_STANDARDS.md) for coding choices that require 
 
 ```sh
 pnpm run build         # Bundle the CLI and published presets into dist.
+pnpm run build:stale   # Build only when a build input changed after the last build.
 pnpm run dev           # Rebuild when source files change.
 pnpm run test          # Run the Vitest suite: the unit and presets projects.
 pnpm run test:unit     # Run only the tests that start no process.
@@ -49,7 +50,11 @@ node bin/adamantite --help
 node bin/adamantite doctor
 ```
 
-`check` and `fix` run `pnpm run build` first, so they always run the current source.
+`check` and `fix` run `build:stale` first, so they run the current source without a build on each
+run. It builds when `dist` has no build, or when a build input is newer than `dist/index.js`. The
+build inputs are the files in `src`, `presets`, and `skills` outside a `__tests__` folder, and
+`package.json`, `pnpm-lock.yaml`, `tsconfig.json`, and `tsdown.config.ts`. When the build reads a
+new file outside this list, such as a template that a macro inlines, add it to `build:stale`.
 
 Build and verify the packaged CLI:
 

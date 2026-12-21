@@ -123,6 +123,8 @@ const config: OxlintConfig = {
     "effecttsgo/multiple-catch-tag": "error",
     "effecttsgo/nested-effect-gen-yield": "error",
     "effecttsgo/on-exit-failure-to-on-error": "error",
+    "effecttsgo/option-match-boolean-to-predicate": "error",
+    "effecttsgo/option-match-to-combinator": "error",
     "effecttsgo/option-match-to-from-option": "error",
     "effecttsgo/prefer-schema-type-property": "error",
     "effecttsgo/prefer-succeed-some-or-none": "error",

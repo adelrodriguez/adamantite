@@ -83,7 +83,7 @@ const PARSED_JSON = 'export const value: { a: number } = JSON.parse("{}")\n'
 const PARSED_JSON_ERROR = {
   output:
     "index.ts(1,14): error TS2322: Type 'unknown' is not assignable to type '{ a: number; }'.\n",
-  status: 1,
+  status: 2,
 }
 
 describe.each(["tsconfig", "typescript"] as const)("the %s preset", (preset) => {
@@ -98,7 +98,7 @@ describe.each(["tsconfig", "typescript"] as const)("the %s preset", (preset) => 
       check(preset, "export const identity = (value) => value\n", INCLUDE_INDEX, base)
     ).toStrictEqual({
       output: "index.ts(1,26): error TS7006: Parameter 'value' implicitly has an 'any' type.\n",
-      status: 1,
+      status: 2,
     })
   })
 
@@ -106,7 +106,7 @@ describe.each(["tsconfig", "typescript"] as const)("the %s preset", (preset) => 
     expect(check(preset, "enum Kind { A }\n\nexport const kind = Kind.A\n")).toStrictEqual({
       output:
         "index.ts(1,6): error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.\n",
-      status: 1,
+      status: 2,
     })
   })
 })

@@ -2,11 +2,11 @@
 "adamantite": minor
 ---
 
-Update tsrs to 7.1.0-rc.3 and tighten promise and Effect checks
+Update tsrs to 7.1.0 and tighten promise and Effect checks
 
-Adamantite now requires Oxlint 1.97.0 or later and tsrs 7.1.0-rc.3 or later when you install those optional peers. The effect preset needs matching builds of both tools. The managed `@effect/tsgo` 0.78.0 ships builds for Oxlint 1.97.0 and tsrs 7.1.0-rc.3. The type-aware rules also run on Windows ARM64. Outside Windows, Oxlint finds `tsrs-lint` in `node_modules/.bin` itself.
+Adamantite now requires Oxlint 1.97.0 or later and tsrs 7.1.0-rc.5 or later when you install those optional peers. The effect preset needs matching builds of both tools. The managed `@effect/tsgo` 0.79.0 ships builds for Oxlint 1.97.0 and 1.98.0 and for tsrs 7.1.0-rc.5 and 7.1.0. The type-aware rules also run on Windows ARM64. Outside Windows, Oxlint finds `tsrs-lint` in `node_modules/.bin` itself.
 
-1. If npm manages the project, install the matching peers together with `npm install -D --save-exact adamantite@latest oxlint@1.97.0 tsrs@7.1.0-rc.3`. npm can reject the upgrade while the project pins older peers.
+1. If npm manages the project, install the matching peers together with `npm install -D --save-exact adamantite@latest oxlint@1.98.0 tsrs@7.1.0`. npm can reject the upgrade while the project pins older peers.
 2. Run `adamantite update` to install the remaining tools.
 3. Run `adamantite check` and review the new reports.
 
@@ -21,6 +21,8 @@ The effect preset recognizes data-first `Effect.catchTag` calls again with Effec
 - `effecttsgo/flat-map-map-to-zip-with` reports an `Effect.flatMap` that maps over an independent effect that already exists. Combine the results with `Effect.zipWith`. The rule leaves effects built inside the callback alone.
 - `effecttsgo/missing-concurrency-option` asks for a `concurrency` option on `Effect.all` and `Effect.forEach`. Use `{ concurrency: 1 }` to keep sequential execution.
 - `effecttsgo/on-exit-failure-to-on-error` reports an `Effect.onExit` callback that handles only failures. Use `Effect.onError`.
+- `effecttsgo/option-match-boolean-to-predicate` reports an `Option.match` that tests for a value or checks a predicate. Use `Option.isSome`, `Option.isNone`, or `Option.exists`.
+- `effecttsgo/option-match-to-combinator` reports an `Option.match` that only unwraps a value or converts it to an array. Use `Option.getOrNull`, `Option.getOrUndefined`, `Option.getOrElse`, or `Option.toArray`.
 - `effecttsgo/flat-map-provide-service-to-provide-service-effect` reports an `Effect.flatMap` that only provides its result as a service. Use `Effect.provideServiceEffect`.
 - `effecttsgo/for-loop-push-to-for-each` reports a loop that collects `yield*` results into a new array. Use `Effect.forEach`.
 - `effecttsgo/promise-all-in-effect` reports `Promise.all` or `Promise.allSettled` over an array in Effect code. Use `Effect.all` or `Effect.forEach` and choose the concurrency and error handling you need.

@@ -2,7 +2,7 @@
 "adamantite": minor
 ---
 
-Update Oxlint to 1.97 and tighten class and React state checks
+Update Oxlint to 1.98 and tighten class and React state checks
 
 The core rule `typescript/no-unsafe-class-instance-assignment` reports a plain object assigned to a class type. Construct the instance so its constructor runs, or use an interface or object type if you need only the data.
 

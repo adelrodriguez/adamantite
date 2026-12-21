@@ -226,14 +226,14 @@ describe("effect preset", () => {
 
     const diagnostics = lint(
       {
-        "present.ts": `${input}export const present = Option.match(name, { onNone: () => false, onSome: () => true })`,
-        "value.ts": `${input}export const value = Option.match(name, { onNone: () => null, onSome: (text) => text })`,
         "clean.ts": [
           input,
           "export const label = Option.match(name, { onNone: () => null, onSome: (text) => text.trim() })",
           "export const hasName = Option.isSome(name)",
           "export const nickname = Option.getOrNull(name)",
         ].join("\n"),
+        "present.ts": `${input}export const present = Option.match(name, { onNone: () => false, onSome: () => true })`,
+        "value.ts": `${input}export const value = Option.match(name, { onNone: () => null, onSome: (text) => text })`,
       },
       { presets: ["core", "effect"] }
     )

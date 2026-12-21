@@ -56,8 +56,8 @@ describe("the results of a latest-versions run", () => {
   it.each([
     { compatible: "pass", outcome: "unsupported-build" },
     { compatible: "regression", outcome: "regression" },
-    { compatible: "install-failure", outcome: "regression" },
-    { compatible: "process-failure", outcome: "regression" },
+    { compatible: "install-failure", outcome: "install-failure" },
+    { compatible: "process-failure", outcome: "process-failure" },
   ] as const)(
     "report $outcome when the run with matching builds returns $compatible",
     ({ compatible, outcome }) => {

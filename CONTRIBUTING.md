@@ -174,7 +174,9 @@ If the candidate fails and its `@effect/tsgo` lacks an Oxlint or tsrs build, the
 suite again with the newest builds in the installed platform package. It changes only the tools
 that lack a build, keeping `@oxlint/plugins` at the Oxlint version when it changes Oxlint. The
 report shows this result separately. The original candidate still fails the job. The artifacts
-keep both runs, with the second run's lockfile changes in `compatible.diff`.
+keep both runs, with the second run's lockfile changes in `compatible.diff`. If the second run
+fails, its failures determine the outcome and issue fingerprint. A preset regression then keeps
+the same issue when Effect publishes the missing builds.
 
 `scripts/latest-reporter.ts` writes the results of each run with the errors of each failure, and
 with the diff when Vitest gives one. The report names the fixture files and the rules that a
@@ -182,14 +184,14 @@ failure message names, when it names any. The steps share a budget of 45 minutes
 hangs ends before the job limit of the workflow, and the run still writes a report. Before it starts, `run` deletes the report files that `run` and `publish`
 write, and the override logs, from the report folder, and no other file. The report has one outcome:
 
-| Outcome             | When                                                                                                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pass`              | The candidate passes, and no test regresses.                                                                                                                                     |
-| `baseline-failure`  | The baseline fails, so the run tests no newest version. Fix the tested `HEAD` first, which is `main` in the weekly workflow.                                                     |
-| `install-failure`   | The update or an override does not install.                                                                                                                                      |
-| `process-failure`   | The baseline or the candidate writes no result, the candidate passes no test, such as when a test module cannot load its imports, or the candidate fails without a failing test. |
-| `regression`        | A test or a test module fails in the candidate, or a test that the baseline passes skips or does not run in the candidate.                                                       |
-| `unsupported-build` | The candidate has failing tests and lacks an Effect build for Oxlint or tsrs. The suite passes with matching builds.                                                             |
+| Outcome             | When                                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pass`              | The candidate passes, and no test regresses.                                                                                 |
+| `baseline-failure`  | The baseline fails, so the run tests no newest version. Fix the tested `HEAD` first, which is `main` in the weekly workflow. |
+| `install-failure`   | The update, an override or the install for the second run fails.                                                             |
+| `process-failure`   | A run writes no result, passes no test or fails without a failing test.                                                      |
+| `regression`        | A test or a test module fails in the candidate, or a test that the baseline passes skips or does not run in the candidate.   |
+| `unsupported-build` | The candidate has failing tests and lacks an Effect build for Oxlint or tsrs. The suite passes with matching builds.         |
 
 A test that both runs skip is not a failure, because the environment skips it, such as a Bun test
 on a machine without Bun. `node scripts/test-latest.ts publish --out <folder> --repo <owner/name>`

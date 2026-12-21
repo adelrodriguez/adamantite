@@ -19,6 +19,7 @@ import { parseArgs } from "node:util"
 import type { TestModuleState, TestState } from "vitest/node"
 import * as EffectArray from "effect/Array"
 import * as Data from "effect/Data"
+import * as Effect from "effect/Effect"
 import * as Order from "effect/Order"
 import * as Result from "effect/Result"
 import * as Schema from "effect/Schema"
@@ -145,7 +146,9 @@ const Report = Schema.Struct({
   baselineVersions: Schema.Record(Schema.String, Schema.String),
   candidateVersions: Schema.Record(Schema.String, Schema.String),
   commit: Schema.String,
-  compatible: Schema.NullOr(CompatibleRun),
+  compatible: Schema.NullOr(CompatibleRun).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(null))
+  ),
   failedOutput: Schema.NullOr(Schema.String),
   failures: Schema.Array(Failure),
   fingerprint: Schema.String,
@@ -189,8 +192,8 @@ const decodeOpenIssues = Schema.decodeSync(Schema.fromJsonString(OpenIssues))
 
 const TITLES: Record<Exclude<Outcome, "pass">, string> = {
   "baseline-failure": "The preset tests fail with the locked versions",
-  "install-failure": "The newest versions of the preset packages do not install",
-  "process-failure": "The preset tests do not finish with the newest versions",
+  "install-failure": "The weekly check could not install the preset packages",
+  "process-failure": "The weekly check could not finish the preset tests",
   regression: "The newest versions of the preset packages fail the preset tests",
   "unsupported-build": "The newest Oxlint or tsrs has no matching Effect build",
 }
@@ -198,10 +201,10 @@ const TITLES: Record<Exclude<Outcome, "pass">, string> = {
 const SUMMARIES: Record<Outcome, string> = {
   "baseline-failure":
     "The preset tests fail with the locked versions, so the run did not test the newest versions. Fix `main` first.",
-  "install-failure": "pnpm could not install the newest versions.",
+  "install-failure": "pnpm could not install the requested versions.",
   pass: "The preset tests pass with the newest versions.",
   "process-failure":
-    "The candidate run did not finish with a test result. A crash, a timeout, or a failed fixture install can cause this.",
+    "The suite did not finish with a usable result. A crash, a timeout, or a failed fixture install can cause this.",
   regression:
     "Tests that pass with the locked versions fail, skip, or do not run with the newest versions.",
   "unsupported-build":
@@ -531,7 +534,7 @@ interface RunResults {
 }
 
 export function classify(results: RunResults): Classification {
-  const { baseline, candidate } = results
+  const { baseline, candidate, compatible } = results
 
   if (!results.baselinePassed) {
     return {
@@ -555,7 +558,10 @@ export function classify(results: RunResults): Classification {
   }
 
   if (failures.length > 0) {
-    return { failures, outcome: results.compatible === "pass" ? "unsupported-build" : "regression" }
+    return {
+      failures,
+      outcome: compatible === "pass" ? "unsupported-build" : (compatible ?? "regression"),
+    }
   }
 
   return { failures, outcome: results.candidatePassed ? "pass" : "process-failure" }
@@ -588,7 +594,7 @@ function renderFailures(failures: readonly Failure[]) {
   )
 }
 
-function toMarkdown(report: Report): string {
+function toMarkdown(report: Report, failedStep: Step | undefined): string {
   const names = EffectArray.sort(Object.keys(report.candidateVersions), Order.String)
 
   const changed = names.filter(
@@ -601,7 +607,6 @@ function toMarkdown(report: Report): string {
   )
 
   const { compatible } = report
-  const failedStep = report.steps.filter((step) => step.exitCode !== 0).at(-1)
 
   return [
     `**Result:** \`${report.outcome}\`. ${SUMMARIES[report.outcome]}`,
@@ -787,9 +792,13 @@ function runLatest(out: string, overrides: readonly string[]): Outcome {
       updated,
     })
 
-    const failedLogs = steps.flatMap((entry) =>
-      entry.exitCode === 0 ? [] : [readFileSync(join(out, entry.log), "utf8")]
-    )
+    const failedStep = steps.filter((entry) => entry.exitCode !== 0).at(-1)
+
+    const failedLog =
+      failedStep === undefined ? "" : readFileSync(join(out, failedStep.log), "utf8")
+
+    const issueFailures =
+      compatible === null || compatible.outcome === "pass" ? failures : compatible.failures
 
     const report: Report = {
       baselineVersions,
@@ -797,17 +806,13 @@ function runLatest(out: string, overrides: readonly string[]): Outcome {
       commit,
       compatible,
       failedOutput:
-        failedLogs.length > 0
-        && (compatible?.failures ?? failures).every((failure) => failure.diagnostic === "")
+        failedLog !== ""
+        && issueFailures.every((failure) => failure.diagnostic === "")
         && compatible?.outcome !== "pass"
-          ? (failedLogs.at(-1) ?? "").slice(-MAX_DIAGNOSTIC)
+          ? failedLog.slice(-MAX_DIAGNOSTIC)
           : null,
       failures,
-      fingerprint: toFingerprint(
-        outcome,
-        [...failures, ...(compatible?.failures ?? [])],
-        failedLogs.join("\n")
-      ),
+      fingerprint: toFingerprint(outcome, issueFailures, failedLog),
       lockfileChanges,
       outcome,
       overrides,
@@ -825,7 +830,7 @@ function runLatest(out: string, overrides: readonly string[]): Outcome {
     }
 
     writeFileSync(join(out, "report.json"), `${JSON.stringify(report, null, 2)}\n`)
-    writeFileSync(join(out, "report.md"), `${toMarkdown(report)}\n`)
+    writeFileSync(join(out, "report.md"), `${toMarkdown(report, failedStep)}\n`)
     console.info(`${outcome}: report written to ${join(out, "report.md")}`)
 
     return outcome

@@ -132,16 +132,29 @@ jobs:
           fi
           grep "effecttsgo(floating-effect)" oxlint-output.txt
 
+      - name: Read minimum Bun version
+        id: minimum-bun
+        run: echo "version=$(node -p "require('./package.json').engines.bun.replace('>=', '')")" >> "${GITHUB_OUTPUT}"
+
       - name: Setup minimum Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: "1.0.0"
+          bun-version: ${{ steps.minimum-bun.outputs.version }}
 
       - name: Run package with minimum Bun
         run: |
           compatibility_dir="${RUNNER_TEMP}/adamantite-node-compatibility"
           cd "${compatibility_dir}"
-          bun node_modules/adamantite/bin/adamantite --help
+          cli="${compatibility_dir}/node_modules/adamantite/bin/adamantite"
+          # By default, Bun runs a CLI with a Node.js shebang in Node.js, and `--bun` overrides that:
+          # https://bun.com/docs/runtime#bun. Without Node.js on PATH, the shebang cannot start it, so
+          # these commands prove that Bun runs the CLI.
+          bun_path="$(command -v bun)"
+          env PATH="$(dirname "${bun_path}")" "${bun_path}" run --bun "${cli}" --version
+          env PATH="$(dirname "${bun_path}")" "${bun_path}" run --bun "${cli}" --help
+          # `rule test` reads the output of a child process, which an older Bun cannot decode.
+          printf '%s\n' 'import { defineConfig } from "oxlint"' 'import custom from "adamantite/rules"' '' 'export default defineConfig({ extends: [custom()] })' > oxlint.config.ts
+          bun run --bun "${cli}" rule test
           bun node_modules/adamantite/dist/presets/lint/core.js
           # Bun prints stack frames as plain paths; custom() must still find the calling file.
           printf '%s\n' 'import custom from "adamantite/rules"' '' 'const config = custom()' 'if (config.rules?.["project/no-debugger-here"] !== "error") {' '  console.error(JSON.stringify(config))' '  process.exit(1)' '}' > custom-check.mjs

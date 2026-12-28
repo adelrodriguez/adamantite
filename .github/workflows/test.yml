@@ -146,8 +146,9 @@ jobs:
           compatibility_dir="${RUNNER_TEMP}/adamantite-node-compatibility"
           cd "${compatibility_dir}"
           cli="${compatibility_dir}/node_modules/adamantite/bin/adamantite"
-          # Bun can hand a file with a Node.js shebang to Node.js. Without Node.js on PATH, that
-          # fails, so these commands prove that Bun runs the CLI.
+          # By default, Bun runs a CLI with a Node.js shebang in Node.js, and `--bun` overrides that:
+          # https://bun.com/docs/runtime#bun. Without Node.js on PATH, the shebang cannot start it, so
+          # these commands prove that Bun runs the CLI.
           bun_path="$(command -v bun)"
           env PATH="$(dirname "${bun_path}")" "${bun_path}" run --bun "${cli}" --version
           env PATH="$(dirname "${bun_path}")" "${bun_path}" run --bun "${cli}" --help

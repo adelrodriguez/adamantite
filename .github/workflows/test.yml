@@ -161,9 +161,7 @@ jobs:
           grep "pass 2" bun-output.txt || { cat bun-output.txt; exit 1; }
           # Without Node.js, Bun is the only `node`, and Adamantite still loads the Oxlint config.
           env PATH="$(dirname "${bun_path}")" "${bun_path}" run --bun adamantite harden > bun-output.txt 2>&1 || { cat bun-output.txt; exit 1; }
-          if grep "cannot load" bun-output.txt; then
-            exit 1
-          fi
+          grep -Fx -e '- `.adamantite/lint`' bun-output.txt || { cat bun-output.txt; exit 1; }
           bun node_modules/adamantite/dist/presets/lint/core.js
           # Bun prints stack frames as plain paths; custom() must still find the calling file.
           printf '%s\n' 'import custom from "adamantite/rules"' '' 'const config = custom()' 'if (config.rules?.["project/no-debugger-here"] !== "error") {' '  console.error(JSON.stringify(config))' '  process.exit(1)' '}' > custom-check.mjs

@@ -350,7 +350,14 @@ try {
     [
       "--input-type=module",
       "--eval",
-      "import getExePath from './node_modules/typescript/lib/getExePath.js'; process.stdout.write(getExePath())",
+      [
+        'import fs from "node:fs"',
+        'import module from "node:module"',
+        'import path from "node:path"',
+        'import url from "node:url"',
+        'import getExePath from "./node_modules/typescript/lib/getExePath.js"',
+        "process.stdout.write(getExePath({ fs, module, path, url }))",
+      ].join("\n"),
     ],
     { cwd: effectFixture, env: effectEnv }
   ).trim()

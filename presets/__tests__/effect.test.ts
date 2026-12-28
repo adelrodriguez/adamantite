@@ -221,6 +221,34 @@ describe("effect preset", () => {
     ])
   })
 
+  it("report simple Option matches once with core and effect together", () => {
+    const input = 'import { Option } from "effect"\n\ndeclare const name: Option.Option<string>\n'
+
+    const diagnostics = lint(
+      {
+        "clean.ts": [
+          input,
+          "export const label = Option.match(name, { onNone: () => null, onSome: (text) => text.trim() })",
+          "export const hasName = Option.isSome(name)",
+          "export const nickname = Option.getOrNull(name)",
+        ].join("\n"),
+        "present.ts": `${input}export const present = Option.match(name, { onNone: () => false, onSome: () => true })`,
+        "value.ts": `${input}export const value = Option.match(name, { onNone: () => null, onSome: (text) => text })`,
+      },
+      { presets: ["core", "effect"] }
+    )
+
+    expect(
+      EffectArray.sort(
+        diagnostics.map(({ code, filename }) => `${filename} ${code}`),
+        Order.String
+      )
+    ).toStrictEqual([
+      `present.ts ${NAMESPACE}(option-match-boolean-to-predicate)`,
+      `value.ts ${NAMESPACE}(option-match-to-combinator)`,
+    ])
+  })
+
   // Effect 4.2 changed the data-first overload of catchTag. Older builds of @effect/tsgo
   // stopped recognizing that overload in both rules.
   it("recognize data-first catchTag calls through the Effect bridge", () => {

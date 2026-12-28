@@ -42,18 +42,20 @@ const RESULT_MARKER = "\u0000adamantite-config\u0000"
 
 // Node.js imports a TypeScript config with type stripping, as Oxlint does, so a config can use only
 // erasable syntax: https://nodejs.org/api/typescript.html#type-stripping
-const LOAD_SCRIPT = [
-  ENCODE_SOURCE,
-  'const { pathToFileURL } = await import("node:url")',
-  "let output",
-  "try {",
-  "  const module = await import(pathToFileURL(process.argv[1]).href)",
-  "  output = encode(module)",
-  "} catch (error) {",
-  "  output = JSON.stringify({ error: error instanceof Error ? error.message : String(error) })",
-  "}",
-  `process.stdout.write(${JSON.stringify(RESULT_MARKER)} + output)`,
-].join("\n")
+function renderLoadScript(file: string) {
+  return [
+    ENCODE_SOURCE,
+    'const { pathToFileURL } = await import("node:url")',
+    "let output",
+    "try {",
+    `  const module = await import(pathToFileURL(${JSON.stringify(file)}).href)`,
+    "  output = encode(module)",
+    "} catch (error) {",
+    "  output = JSON.stringify({ error: error instanceof Error ? error.message : String(error) })",
+    "}",
+    `process.stdout.write(${JSON.stringify(RESULT_MARKER)} + output)`,
+  ].join("\n")
+}
 
 const LoadResult = Schema.fromJsonString(
   Schema.Union([
@@ -81,7 +83,9 @@ export class ConfigLoader extends Context.Service<
             const handle = yield* spawner.spawn(
               ChildProcess.make(
                 "node",
-                ["--input-type=module", "--eval", LOAD_SCRIPT, file, "--debug=files"],
+                // Node.js reads an option before the first argument as its own. When Bun runs as
+                // `node`, it drops that argument, so the script names the file itself.
+                ["--input-type=module", "--eval", renderLoadScript(file), file, "--debug=files"],
                 {
                   cwd,
                   extendEnv: true,

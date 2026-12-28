@@ -27,6 +27,10 @@ variable. The second build of `tsdown.config.ts` writes the presets to `dist/pre
 declarations, and copies the TypeScript presets, the type resets, and the license notices of the
 plugins. The tests below `presets` stay out of the package.
 
+`bun run --bun` puts a `node` on `PATH` that is Bun. When `PATH` also has Node.js,
+`bin/adamantite` takes the folder of that `node` off `PATH`, so the tools that the CLI starts run
+in Node.js. Without Node.js, Bun stays the only `node`.
+
 `makeAppLayer` takes the `CommandRunner` layer as a parameter, so `src/__tests__/cli.test.ts` runs
 the same wiring with a runner that starts no process. It provides the local time zone, so the date
 that harden gives the agent is the date of the user.
@@ -47,6 +51,7 @@ top-level `await`.
 | External behavior is behind the Effect services that `makeAppLayer` in `src/cli.ts` provides, so a test runs a command without changing a real project.          | `project/file-writers` and `adamantite/import-owners`, for the writes and the prompts, and `inMemoryTests` in `config/tests.ts`, for the unit tests |
 | The build writes the Oxlint entry and the probe plugin beside the CLI bundle.                                                                                    | `scripts/test-build.ts`                                                                                                                             |
 | When the CLI has a compile cache folder, the tools that the CLI starts get it, unless the user set one.                                                          | `scripts/test-smoke.ts`                                                                                                                             |
+| With `bun run --bun`, a rule test runs in Node.js, and the Oxlint config also loads without Node.js.                                                             | The `test` workflow, with the minimum Bun                                                                                                           |
 | The package runs under Node.js and Bun.                                                                                                                          | The tests, under Node.js, and the `test` workflow, with the minimum Bun                                                                             |
 
 ## Layers

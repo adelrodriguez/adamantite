@@ -1356,7 +1356,7 @@ warns about a config that does not load.
 
 ## Requirements and boundaries
 
-- Adamantite requires Bun 1.0 or later when run with Bun, or Node.js 22.19 or later when
+- Adamantite requires Bun 1.2.14 or later when run with Bun, or Node.js 22.19 or later when
   run with Node.js.
 - Adamantite requires TypeScript 7 or later. List `typescript` as a dependency in your own
   `package.json`. Do not rely on the copy that a package manager installs for Adamantite's

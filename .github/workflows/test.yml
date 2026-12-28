@@ -154,7 +154,16 @@ jobs:
           env PATH="$(dirname "${bun_path}")" "${bun_path}" run --bun "${cli}" --help
           # `rule test` reads the output of a child process, which an older Bun cannot decode.
           printf '%s\n' 'import { defineConfig } from "oxlint"' 'import custom from "adamantite/rules"' '' 'export default defineConfig({ extends: [custom()] })' > oxlint.config.ts
+          printf '%s\n' 'import { RuleTester } from "adamantite/rules/testing"' 'import rule from "./no-debugger-here.ts"' '' 'new RuleTester().run("no-debugger-here", rule, {' '  invalid: [{ code: "debugger", errors: [{ messageId: "unexpected" }] }],' '  valid: ["const value = 1"],' '})' > .adamantite/lint/no-debugger-here.test.ts
           bun run --bun "${cli}" rule test
+          # Started by name, `--bun` puts a `node` on PATH that is Bun. The rule test needs Node.js.
+          bun run --bun adamantite rule test > bun-output.txt 2>&1 || { cat bun-output.txt; exit 1; }
+          grep "pass 2" bun-output.txt || { cat bun-output.txt; exit 1; }
+          # Without Node.js, Bun is the only `node`, and Adamantite still loads the Oxlint config.
+          env PATH="$(dirname "${bun_path}")" "${bun_path}" run --bun adamantite harden > bun-output.txt 2>&1 || { cat bun-output.txt; exit 1; }
+          if grep "cannot load" bun-output.txt; then
+            exit 1
+          fi
           bun node_modules/adamantite/dist/presets/lint/core.js
           # Bun prints stack frames as plain paths; custom() must still find the calling file.
           printf '%s\n' 'import custom from "adamantite/rules"' '' 'const config = custom()' 'if (config.rules?.["project/no-debugger-here"] !== "error") {' '  console.error(JSON.stringify(config))' '  process.exit(1)' '}' > custom-check.mjs

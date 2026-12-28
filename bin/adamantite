@@ -1,6 +1,23 @@
 #!/usr/bin/env node
 
+import { existsSync } from "node:fs"
 import module from "node:module"
+import { basename, delimiter, join } from "node:path"
+
+// `bun run --bun` puts a `bun-node-<hash>` folder on PATH whose `node` is Bun, which cannot run the
+// tests of custom rules. When PATH also has Node.js, the tools that the CLI starts get Node.js:
+// https://bun.com/docs/runtime#bun
+if (process.versions.bun !== undefined) {
+  const folders = (process.env.PATH ?? "")
+    .split(delimiter)
+    .filter((folder) => !basename(folder).startsWith("bun-node"))
+
+  const node = process.platform === "win32" ? "node.exe" : "node"
+
+  if (folders.some((folder) => existsSync(join(folder, node)))) {
+    process.env.PATH = folders.join(delimiter)
+  }
+}
 
 // V8 keeps the compiled code in a folder of the system's temporary directory. Bun added the function
 // in 1.4, and an older Bun starts without the cache. A child process does not inherit the cache.
